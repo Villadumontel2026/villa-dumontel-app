@@ -150,7 +150,7 @@ export default function NavBar() {
       <style
         dangerouslySetInnerHTML={{
           __html: `
-            .site-header { position: relative; z-index: 40; }
+            .site-header { position: sticky; top: 0; z-index: 40; transition: transform .25s ease; } .site-header.vd-nascosta { transform: translateY(-100%); }
             .lang-switch { display: inline-flex; gap: 2px; }
             .lang-switch button {
               background: transparent; color: inherit; border: 1px solid currentColor;

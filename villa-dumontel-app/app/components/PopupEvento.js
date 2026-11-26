@@ -1,5 +1,6 @@
 "use client";
 
+import ChecklistPulizie from "./ChecklistPulizie";
 import { useEffect, useState } from "react";
 import { zoneAlloggio } from "../../lib/zoneAlloggio";
 import { traduciZone } from "../../lib/lingua";
@@ -90,7 +91,7 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null }) {
   if (r.tipo === "trasporto" && r.navetta_partenza) add(lang === "en" ? "Shuttle departure" : "Partenza navetta", String(r.navetta_partenza).slice(0, 5));
   if (r.tipo === "trasporto" && r.navetta_arrivo) add(lang === "en" ? "Shuttle arrival" : "Arrivo navetta", String(r.navetta_arrivo).slice(0, 5));
   if (r.zone) add(lang === "en" ? "Areas" : "Zone", traduciZone(lang, r.zone, zoneTutte));
-  if (r.descrizione) add(r.tipo === "pulizie" ? (lang === "en" ? "To do" : "Cosa fare") : (lang === "en" ? "Details" : "Dettagli"), r.tipo === "pulizie" ? voci(r.descrizione) : r.descrizione);
+  if (r.descrizione && r.tipo !== "pulizie") add(lang === "en" ? "Details" : "Dettagli", r.descrizione);
   if (r.pax) add(t("f.persone"), `${r.pax}`);
   if (r.nome_prenotazione) add(t("f.nomePren"), r.nome_prenotazione);
   if (r.durata_ore) add(t("c.durata"), `${r.durata_ore} ${t("c.ore")}`);
@@ -113,6 +114,9 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null }) {
           </div>
         ))}
       </dl>
+      {r.tipo === "pulizie" && r.descrizione && (
+        <ChecklistPulizie key={r.id + String((r.task_fatti || []).length)} r={r} modifica={admin && r.stato !== "annullata"} />
+      )}
       {r.tipo === "pulizie" && (
         <FotoRichiesta richiestaId={r.id} famigliaId={r.famiglia_id} puoAggiungere={admin || r.stato !== "annullata"} />
       )}

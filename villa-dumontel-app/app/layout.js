@@ -4,6 +4,7 @@ import HomeBar from "./components/HomeBar";
 import VistaBanner from "./components/VistaBanner";
 import { AppProvider } from "./components/AppProvider";
 import BadgeApp from "./components/BadgeApp";
+import NascondiHeader from "./components/NascondiHeader";
 
 export const metadata = {
   title: "Villa Dumontel",
@@ -35,6 +36,7 @@ export default function RootLayout({ children }) {
             <NavBar />
           </div>
         </header>
+        <NascondiHeader />
         <BadgeApp />
         <VistaBanner />
         <div className="container">

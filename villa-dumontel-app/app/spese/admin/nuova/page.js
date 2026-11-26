@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../../../lib/supabaseClient";
+import { caricaDocumento } from "../../../../lib/documenti";
 
 export default function NuovaSpesaPage() {
   const [caricamento, setCaricamento] = useState(true);
   const [erroreAccesso, setErroreAccesso] = useState(null);
   const [famiglie, setFamiglie] = useState([]);
   const router = useRouter();
+  const [file, setFile] = useState([]);
+  const [invio, setInvio] = useState(false);
 
   useEffect(() => {
     async function carica() {
@@ -53,20 +56,26 @@ export default function NuovaSpesaPage() {
     const note = form.note.value;
     const anno_riferimento = parseInt(form.anno_riferimento.value, 10) || parseInt(data.slice(0, 4), 10);
 
-    const { error } = await supabase.from("spese_famiglia").insert({
-      famiglia_id,
-      oggetto,
-      data,
-      importo,
-      note,
-      anno_riferimento,
-    });
+    setInvio(true);
+    const { data: nuova, error } = await supabase
+      .from("spese_famiglia")
+      .insert({ famiglia_id, oggetto, data, importo, note, anno_riferimento })
+      .select()
+      .single();
 
-    if (!error) {
-      router.push("/spese/admin");
-    } else {
+    if (error) {
+      setInvio(false);
       alert("Errore: " + error.message);
+      return;
     }
+    const errori = [];
+    for (const f of file) {
+      const r = await caricaDocumento(f, { categoria: "fattura", visibilita: "admin", spesaIds: [nuova.id] });
+      if (r.errore) errori.push(f.name + ": " + r.errore);
+    }
+    setInvio(false);
+    if (errori.length) alert("Spesa registrata, ma alcuni allegati non sono stati caricati:\n" + errori.join("\n"));
+    router.push("/spese/admin");
   }
 
   if (caricamento) {
@@ -129,8 +138,29 @@ export default function NuovaSpesaPage() {
             Note
             <textarea name="note"></textarea>
           </label>
-          <button type="submit" className="btn">
-            Registra spesa
+          <div style={{ marginBottom: "1rem" }}>
+            <p style={{ margin: "0 0 0.4rem", fontWeight: 600 }}>Allegati (facoltativi)</p>
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              <label className="btn btn-light" style={{ cursor: "pointer", margin: 0 }}>
+                Scatta foto
+                <input type="file" accept="image/*" capture="environment" hidden
+                  onChange={(e) => { setFile([...file, ...Array.from(e.target.files || [])]); e.target.value = ""; }} />
+              </label>
+              <label className="btn btn-light" style={{ cursor: "pointer", margin: 0 }}>
+                Foto / file
+                <input type="file" accept="application/pdf,image/*" multiple hidden
+                  onChange={(e) => { setFile([...file, ...Array.from(e.target.files || [])]); e.target.value = ""; }} />
+              </label>
+            </div>
+            {file.map((f, i) => (
+              <p key={i} className="descrizione" style={{ margin: "0.3rem 0 0" }}>
+                {f.name}{" "}
+                <button type="button" className="btn btn-light" onClick={() => setFile(file.filter((_, j) => j !== i))}>Togli</button>
+              </p>
+            ))}
+          </div>
+          <button type="submit" className="btn" disabled={invio}>
+            {invio ? "Salvataggio..." : "Registra spesa"}
           </button>
         </form>
       </div>

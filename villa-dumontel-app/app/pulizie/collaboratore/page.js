@@ -1,5 +1,6 @@
 "use client";
 
+import ChecklistPulizie from "../../components/ChecklistPulizie";
 import { useEffect, useState } from "react";
 import AvvisiBox from "../../components/AvvisiBox";
 import { applicaVista } from "../../../lib/vista";
@@ -280,7 +281,7 @@ export default function PaginaCollaboratrice() {
                 {r.ora ? String(r.ora).slice(0, 5) : ""}
                 {quandoForm(r)}
                 {r.zone && <p className="descrizione">Zone: {r.zone}</p>}
-                {r.descrizione && <p className="descrizione">Da fare: {r.descrizione}</p>}
+                {r.descrizione && <ChecklistPulizie r={r} modifica />}
                 <FotoRichiesta richiestaId={r.id} />
                 {r.cancellazione_richiesta && (
                   <p className="descrizione" style={{ background: "#fde9d8", padding: "0.4rem 0.6rem", borderRadius: 8 }}>
@@ -364,7 +365,7 @@ export default function PaginaCollaboratrice() {
                   </p>
                 )}
                 {r.zone && <p className="descrizione">Zone: {r.zone}</p>}
-                {r.descrizione && <p className="descrizione">Da fare: {r.descrizione}</p>}
+                {r.descrizione && <ChecklistPulizie r={r} modifica />}
                 <FotoRichiesta richiestaId={r.id} />
                 {r.cancellazione_richiesta && (
                   <p className="descrizione" style={{ background: "#fde9d8", padding: "0.4rem 0.6rem", borderRadius: 8 }}>
