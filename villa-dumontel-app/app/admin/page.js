@@ -123,7 +123,22 @@ export default function AdminHome() {
         String(a.data).localeCompare(String(b.data)) ||
         String(a.ora || "").localeCompare(String(b.ora || ""))
     )
-    .slice(0, 30);
+    ;
+  const arrivi = eventiCal
+    .filter(
+      (e) =>
+        e.tipo_evento === "arrivo" &&
+        e.data_inizio >= oggi &&
+        (filtro === "tutte" || String(e.per_famiglia_id) === filtro)
+    )
+    .map((e) => ({ _arrivo: true, id: "arr" + e.id, data: e.data_inizio, ora: e.ora_inizio, ev: e }));
+  const prossimiTutti = [...prossimi, ...arrivi]
+    .sort(
+      (a, b) =>
+        String(a.data).localeCompare(String(b.data)) ||
+        String(a.ora || "").localeCompare(String(b.ora || ""))
+    )
+    .slice(0, 40);
 
   if (caricamento) {
     return (
@@ -159,7 +174,20 @@ export default function AdminHome() {
   const proposte = richieste.filter((r) => r.proposta_data);
   const inAttesa = (r) => r.stato === "nuova" || r.stato === "in gestione";
 
-  const dettaglio = (r) => (
+  const dettaglio = (r) =>
+    r._arrivo ? (
+      <div key={r.id} className="richiesta-item">
+        <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 999, background: colore(r.ev.per_famiglia_id), marginRight: 6 }} />
+        <strong>
+          {fmtData(lang, r.data, false)} {r.ora ? String(r.ora).slice(0, 5) : ""}
+        </strong>{" "}
+        &mdash; Arrivo
+        <p className="descrizione" style={{ margin: "0.15rem 0 0" }}>
+          {r.ev.titolo || "Arrivo"}
+          {r.ev.note ? ` — ${r.ev.note}` : ""}
+        </p>
+      </div>
+    ) : (
     <div key={r.id} className="richiesta-item">
       <span
         style={{
@@ -188,7 +216,7 @@ export default function AdminHome() {
         {r.creato_il && <span className="creata">{fmtCreata("it", r.creato_il)}</span>}
       </p>
     </div>
-  );
+    );
 
   const nulla = nuove.length === 0 && pulizieDaAssegnare.length === 0 && proposte.length === 0 && generiche.length === 0 && accessiInAttesa === 0;
 
@@ -312,8 +340,8 @@ export default function AdminHome() {
       {/* Prossimi appuntamenti */}
       <h2>Prossimi appuntamenti</h2>
       <div className="card" style={{ marginBottom: "1rem" }}>
-        {prossimi.length === 0 && <p className="muted">Nessun appuntamento in programma.</p>}
-        <ListaSfumata elementi={prossimi} render={dettaglio} quanti={3} />
+        {prossimiTutti.length === 0 && <p className="muted">Nessun appuntamento in programma.</p>}
+        <ListaSfumata elementi={prossimiTutti} render={dettaglio} quanti={3} />
       </div>
 
       </div>
