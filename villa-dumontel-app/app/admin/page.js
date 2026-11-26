@@ -1,5 +1,6 @@
 "use client";
 
+import ListaSfumata from "../components/ListaSfumata";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useApp } from "../components/AppProvider";
@@ -116,13 +117,13 @@ export default function AdminHome() {
 
   const oggi = iso(new Date());
   const prossimi = visibili
-    .filter((r) => r.data >= oggi && r.stato !== "completata")
+    .filter((r) => r.data >= oggi && r.stato === "confermata")
     .sort(
       (a, b) =>
         String(a.data).localeCompare(String(b.data)) ||
         String(a.ora || "").localeCompare(String(b.ora || ""))
     )
-    .slice(0, 10);
+    .slice(0, 30);
 
   if (caricamento) {
     return (
@@ -189,7 +190,6 @@ export default function AdminHome() {
     </div>
   );
 
-  const nuoveLista = nuove.slice(0, 6);
   const nulla = nuove.length === 0 && pulizieDaAssegnare.length === 0 && proposte.length === 0 && generiche.length === 0 && accessiInAttesa === 0;
 
   return (
@@ -221,7 +221,21 @@ export default function AdminHome() {
             <p style={{ margin: "0.25rem 0" }}>
               <strong>{nuove.length}</strong> {nuove.length === 1 ? "nuova richiesta da confermare" : "nuove richieste da confermare"}
             </p>
-            {nuoveLista.map(dettaglio)}
+            {["ristorante", "attivita", "trasporto", "pulizie"]
+              .concat(Array.from(new Set(nuove.map((r) => r.tipo))).filter((x) => !["ristorante", "attivita", "trasporto", "pulizie"].includes(x)))
+              .map((tp) => {
+                const lista = nuove.filter((r) => r.tipo === tp);
+                if (!lista.length) return null;
+                return (
+                  <div key={tp} style={{ margin: "0.6rem 0" }}>
+                    <p style={{ margin: "0 0 0.2rem", fontWeight: 600 }}>
+                      {t("tipo." + tp)}{" "}
+                      <span className="badge badge-nuova">{lista.length}</span>
+                    </p>
+                    <ListaSfumata elementi={lista} render={dettaglio} quanti={3} />
+                  </div>
+                );
+              })}
           </>
         )}
         {pulizieDaAssegnare.length > 0 && (
@@ -299,7 +313,7 @@ export default function AdminHome() {
       <h2>Prossimi appuntamenti</h2>
       <div className="card" style={{ marginBottom: "1rem" }}>
         {prossimi.length === 0 && <p className="muted">Nessun appuntamento in programma.</p>}
-        {prossimi.slice(0, 5).map(dettaglio)}
+        <ListaSfumata elementi={prossimi} render={dettaglio} quanti={3} />
       </div>
 
       </div>
