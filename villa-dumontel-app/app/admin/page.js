@@ -127,11 +127,11 @@ export default function AdminHome() {
   const arrivi = eventiCal
     .filter(
       (e) =>
-        e.tipo_evento === "arrivo" &&
+        (e.tipo_evento === "arrivo" || e.tipo_evento === "partenza") &&
         e.data_inizio >= oggi &&
         (filtro === "tutte" || String(e.per_famiglia_id) === filtro)
     )
-    .map((e) => ({ _arrivo: true, id: "arr" + e.id, data: e.data_inizio, ora: e.ora_inizio, ev: e }));
+    .map((e) => ({ _arrivo: true, id: "arr" + e.id, partenza: e.tipo_evento === "partenza", data: e.data_inizio, ora: e.ora_inizio, ev: e }));
   const prossimiTutti = [...prossimi, ...arrivi]
     .sort(
       (a, b) =>
@@ -181,9 +181,9 @@ export default function AdminHome() {
         <strong>
           {fmtData(lang, r.data, false)} {r.ora ? String(r.ora).slice(0, 5) : ""}
         </strong>{" "}
-        &mdash; Arrivo
+        &mdash; {r.partenza ? "Fine soggiorno" : "Arrivo"}
         <p className="descrizione" style={{ margin: "0.15rem 0 0" }}>
-          {r.ev.titolo || "Arrivo"}
+          {r.ev.titolo || (r.partenza ? "Fine soggiorno" : "Arrivo")}
           {r.ev.note ? ` — ${r.ev.note}` : ""}
         </p>
       </div>
