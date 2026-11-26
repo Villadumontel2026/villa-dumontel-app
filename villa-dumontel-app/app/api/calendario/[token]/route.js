@@ -2,6 +2,8 @@ import { supabase } from "../../../../lib/supabaseClient";
 import { costruisciEvento, costruisciEventoCalendario, calendarioIcs } from "../../../../lib/calendario";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
