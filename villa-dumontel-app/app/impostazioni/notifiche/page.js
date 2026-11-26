@@ -19,6 +19,7 @@ const GRUPPI = [
       ["pulizia_annullata", "La collaboratrice cancella una pulizia"],
       ["cancellazione_richiesta", "Un ospite chiede di cancellare una richiesta confermata"],
       ["todo_fatto", "La collaboratrice segna un To Do come fatto"],
+      ["promemoria_scaduto", "Scade un promemoria (richiesta generica)"],
     ],
   ],
   [

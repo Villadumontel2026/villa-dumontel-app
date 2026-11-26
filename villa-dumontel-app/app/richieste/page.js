@@ -29,6 +29,7 @@ export default function RichiestePage() {
   const [collaboratori, setCollaboratori] = useState([]);
   const [errore, setErrore] = useState(null);
   const [generiche, setGeneriche] = useState([]);
+  const [editGen, setEditGen] = useState(null);
   const [famiglie, setFamiglie] = useState([]);
   const [popId, setPopId] = useState(null);
   const [schedaAperta, setSchedaAperta] = useState(false);
@@ -83,6 +84,33 @@ export default function RichiestePage() {
       .eq("id", id);
     if (error) {
       setErrore("Errore: " + error.message);
+      return;
+    }
+    await caricaGeneriche();
+  }
+
+  async function salvaGenerica(e) {
+    e.preventDefault();
+    const f = e.target;
+    const { error } = await supabase
+      .from("richieste_generiche")
+      .update({ testo: f.testo.value, famiglia_id: f.famiglia_id.value || null, scadenza: f.scadenza.value || null })
+      .eq("id", editGen.id);
+    if (error) {
+      window.alert("Errore: " + error.message);
+      return;
+    }
+    setEditGen(null);
+    await caricaGeneriche();
+  }
+
+  async function prolungaGenerica(g, giorni) {
+    const base = g.scadenza && g.scadenza > new Date().toISOString().slice(0, 10) ? new Date(g.scadenza) : new Date();
+    base.setDate(base.getDate() + giorni);
+    const nuova = base.getFullYear() + "-" + String(base.getMonth() + 1).padStart(2, "0") + "-" + String(base.getDate()).padStart(2, "0");
+    const { error } = await supabase.from("richieste_generiche").update({ scadenza: nuova }).eq("id", g.id);
+    if (error) {
+      window.alert("Errore: " + error.message);
       return;
     }
     await caricaGeneriche();
@@ -743,6 +771,19 @@ export default function RichiestePage() {
                   Fatta
                 </button>
               )}{" "}
+              <button type="button" onClick={() => setEditGen(g)}>
+                Modifica
+              </button>{" "}
+              {g.stato !== "fatta" && (
+                <>
+                  <button type="button" onClick={() => prolungaGenerica(g, 7)}>
+                    +7 giorni
+                  </button>{" "}
+                  <button type="button" onClick={() => prolungaGenerica(g, 30)}>
+                    +1 mese
+                  </button>{" "}
+                </>
+              )}
               <button type="button" onClick={() => eliminaGenerica(g.id)}>
                 Elimina
               </button>
