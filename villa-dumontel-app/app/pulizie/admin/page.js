@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import { dmy } from "../../../lib/i18n";
+import ProcessoPulizie from "../../components/ProcessoPulizie";
 
 export default function PaginaAdminPulizie() {
   const [caricamento, setCaricamento] = useState(true);
@@ -15,7 +16,8 @@ export default function PaginaAdminPulizie() {
       .select("*, alloggi(nome), collaboratori(nome)")
       .eq("stato", "da approvare")
       .order("data", { ascending: false });
-    setTurniDaApprovare(data || []);
+    // i turni collegati a una richiesta si gestiscono in "Pulizie da seguire"
+    setTurniDaApprovare((data || []).filter((x) => !x.richiesta_id));
   }
 
   useEffect(() => {
@@ -112,6 +114,8 @@ export default function PaginaAdminPulizie() {
           + Nuova prenotazione pulizie
         </a>
       </p>
+
+      <ProcessoPulizie />
 
       <div style={{ display: "grid", gap: "0.75rem", marginBottom: "2rem" }}>
         <a href="/pulizie/admin/collaboratrici" className="card" style={{ display: "block" }}>

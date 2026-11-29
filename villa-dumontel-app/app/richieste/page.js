@@ -185,6 +185,17 @@ export default function RichiestePage() {
   }, []);
 
   async function cambiaStato(id, stato) {
+    const rr = richieste.find((x) => x.id === id);
+    // pulizie: l'admin conferma come farebbe la collaboratrice (la pulizia compare nelle sue pulizie in programma)
+    if (rr && rr.tipo === "pulizie" && stato === "confermata") {
+      const { data, error } = await supabase.rpc("admin_pulizia_conferma", { p_richiesta: id, p_collab: null, p_ore: null });
+      if (error || (data && data !== "ok")) {
+        setErrore("Errore: " + (error ? error.message : data));
+        return;
+      }
+      await caricaRichieste();
+      return;
+    }
     const { error } = await supabase.from("richieste").update({ stato }).eq("id", id);
     if (error) {
       setErrore("Errore: " + error.message);

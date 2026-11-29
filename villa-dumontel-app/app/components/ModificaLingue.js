@@ -43,7 +43,7 @@ export function VistaLingua({ lingua, onChange }) {
           key={l}
           type="button"
           className={"vd-chip" + (lingua === l ? " vd-chip-on" : "")}
-          style={{ padding: "0.25rem 0.8rem" }}
+          style={{ padding: "0.25rem 0.8rem", minHeight: 0, borderRadius: 999 }}
           onClick={() => onChange(l)}
         >
           {l.toUpperCase()}
