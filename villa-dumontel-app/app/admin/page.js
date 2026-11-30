@@ -1,6 +1,7 @@
 "use client";
 
 import { useAutoAggiorna } from "../../lib/aggiorna";
+import { eAperta, etichettaTipoPulizia } from "../../lib/pulizie";
 import ListaSfumata from "../components/ListaSfumata";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
@@ -16,6 +17,18 @@ import { ListaTodo } from "../components/TodoAlloggio";
 const COLORI = ["#2f4739", "#2b6a9e", "#a2562c", "#7a4b94"];
 const iso = (d) =>
   d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+// Blocco con titolo e numero, usato in "Da tenere d'occhio" (fuori dal componente per non perdere lo stato delle liste)
+function Sezione({ titolo, n, primo = false, children }) {
+  return (
+  <div style={{ borderTop: primo ? "none" : "1px solid rgba(0,0,0,0.12)", marginTop: primo ? "0.3rem" : "1rem", paddingTop: primo ? 0 : "0.7rem" }}>
+    <h3 style={{ margin: "0 0 0.4rem", fontSize: "1.05em" }}>
+      {titolo} <span className="badge badge-nuova">{n}</span>
+    </h3>
+    {children}
+  </div>
+);
+}
 
 export default function AdminHome() {
   const { t, lang } = useApp();
@@ -205,7 +218,7 @@ export default function AdminHome() {
       <strong>
         {r.data ? fmtData(lang, r.data, false) : "Data da definire"} {r.ora ? String(r.ora).slice(0, 5) : ""}
       </strong>{" "}
-      &mdash; {t("tipo." + r.tipo)}
+      &mdash; {t("tipo." + r.tipo)}{r.tipo === "pulizie" && eAperta(r.sotto_tipo) ? " · " + etichettaTipoPulizia(r.sotto_tipo) : ""}
       <p className="descrizione" style={{ margin: "0.15rem 0 0" }}>
         {r.famiglie?.nome} · {r.alloggi?.nome}
         {r.descrizione ? ` — ${r.descrizione}` : ""}
@@ -248,10 +261,7 @@ export default function AdminHome() {
         {nulla && <p className="muted" style={{ margin: 0 }}>Tutto a posto: nessuna richiesta in sospeso.</p>}
 
         {nuove.length > 0 && (
-          <>
-            <p style={{ margin: "0.25rem 0" }}>
-              <strong>{nuove.length}</strong> {nuove.length === 1 ? "nuova richiesta da confermare" : "nuove richieste da confermare"}
-            </p>
+          <Sezione titolo="Richieste da confermare" n={nuove.length} primo>
             {["ristorante", "attivita", "trasporto", "pulizie"]
               .concat(Array.from(new Set(nuove.map((r) => r.tipo))).filter((x) => !["ristorante", "attivita", "trasporto", "pulizie"].includes(x)))
               .map((tp) => {
@@ -260,37 +270,49 @@ export default function AdminHome() {
                 return (
                   <div key={tp} style={{ margin: "0.6rem 0" }}>
                     <p style={{ margin: "0 0 0.2rem", fontWeight: 600 }}>
-                      {t("tipo." + tp)}{" "}
-                      <span className="badge badge-nuova">{lista.length}</span>
+                      {t("tipo." + tp)} <span className="badge badge-nuova">{lista.length}</span>
                     </p>
                     <ListaSfumata elementi={lista} render={dettaglio} quanti={3} />
                   </div>
                 );
               })}
-          </>
+          </Sezione>
         )}
+
         {pulizieDaAssegnare.length > 0 && (
-          <p style={{ margin: "0.4rem 0" }}>
-            <strong>{pulizieDaAssegnare.length}</strong> pulizie senza collaboratrice
-          </p>
+          <Sezione titolo="Pulizie senza collaboratrice" n={pulizieDaAssegnare.length}>
+            {pulizieDaAssegnare.slice(0, 6).map((r) => (
+              <p key={r.id} style={{ margin: "0.3rem 0", display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                <span>
+                  <strong>{r.data ? fmtData(lang, r.data, false) : "Data da definire"}</strong> — {r.alloggi?.nome}
+                  <span className="muted"> · {etichettaTipoPulizia(r.sotto_tipo)}</span>
+                </span>
+                <a className="btn btn-light" style={{ padding: "0.2rem 0.8rem" }} href={"/richieste?id=" + r.id}>
+                  Assegna
+                </a>
+              </p>
+            ))}
+          </Sezione>
         )}
-        {accessiInAttesa > 0 && (
-          <p style={{ margin: "0.4rem 0" }}>
-            <strong>{accessiInAttesa}</strong> {accessiInAttesa === 1 ? "richiesta di accesso o password da gestire" : "richieste di accesso o password da gestire"}{" "}
-            <a href="/admin/accessi" className="btn btn-light" style={{ padding: "0.2rem 0.8rem" }}>Apri</a>
-          </p>
-        )}
-        {proposte.length > 0 && (
-          <p style={{ margin: "0.4rem 0" }}>
-            <strong>{proposte.length}</strong> proposte di modifica in attesa di risposta
-          </p>
+
+        {(accessiInAttesa > 0 || proposte.length > 0) && (
+          <Sezione titolo="Altro da gestire" n={accessiInAttesa + proposte.length}>
+            {accessiInAttesa > 0 && (
+              <p style={{ margin: "0.3rem 0" }}>
+                <strong>{accessiInAttesa}</strong> {accessiInAttesa === 1 ? "richiesta di accesso o password" : "richieste di accesso o password"}{" "}
+                <a href="/admin/accessi" className="btn btn-light" style={{ padding: "0.2rem 0.8rem" }}>Apri</a>
+              </p>
+            )}
+            {proposte.length > 0 && (
+              <p style={{ margin: "0.3rem 0" }}>
+                <strong>{proposte.length}</strong> proposte di modifica in attesa di risposta
+              </p>
+            )}
+          </Sezione>
         )}
 
         {generiche.length > 0 && (
-          <>
-            <p style={{ margin: "0.6rem 0 0.2rem" }}>
-              <strong>{generiche.length}</strong> {generiche.length === 1 ? "promemoria aperto" : "promemoria aperti"}
-            </p>
+          <Sezione titolo="Promemoria" n={generiche.length}>
             {generiche.slice(0, 5).map((g) => {
               const giorni = g.scadenza ? Math.round((new Date(g.scadenza) - new Date(oggi)) / 86400000) : null;
               return (
@@ -306,12 +328,12 @@ export default function AdminHome() {
                   <span className="muted" style={{ fontSize: "0.85em" }}>
                     {" · "}
                     {g.famiglie?.nome || "Generale"}
-                    {g.scadenza ? ` — entro il ${g.scadenza}` : ""}
+                    {g.scadenza ? ` — entro il ${fmtData(lang, g.scadenza, false)}` : ""}
                   </span>
                 </div>
               );
             })}
-          </>
+          </Sezione>
         )}
 
         <p style={{ margin: "0.7rem 0 0", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
