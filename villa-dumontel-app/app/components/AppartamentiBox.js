@@ -1,5 +1,6 @@
 "use client";
 
+import { useAutoAggiorna } from "../../lib/aggiorna";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { dmy } from "../../lib/i18n";
@@ -43,6 +44,8 @@ export default function AppartamentiBox({ famiglie, eventi }) {
     setStati(s.data || []);
     setAlloggi(l.data || []);
   }
+
+  useAutoAggiorna(carica);
 
   useEffect(() => {
     // allinea subito gli stati "da pulire" alle fine soggiorno gia' passate

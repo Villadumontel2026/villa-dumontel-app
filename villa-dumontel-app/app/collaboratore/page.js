@@ -1,5 +1,6 @@
 "use client";
 
+import { useAutoAggiorna } from "../../lib/aggiorna";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { applicaVista } from "../../lib/vista";
@@ -50,6 +51,8 @@ export default function CollaboratoreHome() {
     if (error) window.alert("Errore: " + error.message);
     if (collab) await caricaPulizie(collab.id);
   }
+
+  useAutoAggiorna(() => { if (collab) return caricaPulizie(collab.id); });
 
   useEffect(() => {
     async function carica() {

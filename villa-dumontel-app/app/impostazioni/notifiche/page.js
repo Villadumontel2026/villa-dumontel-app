@@ -20,6 +20,10 @@ const GRUPPI = [
       ["cancellazione_richiesta", "Un ospite chiede di cancellare una richiesta confermata"],
       ["todo_fatto", "La collaboratrice segna un To Do come fatto"],
       ["promemoria_scaduto", "Scade un promemoria (richiesta generica)"],
+      ["pulizia_eseguita", "La collaboratrice segna eseguita una pulizia periodica (con i task non fatti)"],
+      ["pulizia_conclusa", "La collaboratrice conclude una pulizia di fine soggiorno"],
+      ["pulizia_fine_soggiorno", "Fine soggiorno: nasce la pulizia da definire"],
+      ["pulizia_preparazione", "14 giorni prima di un arrivo: nasce la pulizia di preparazione da definire"],
     ],
   ],
   [

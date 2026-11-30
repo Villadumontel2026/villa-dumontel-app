@@ -1,5 +1,6 @@
 "use client";
 
+import { useAutoAggiorna } from "../../lib/aggiorna";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useApp } from "./AppProvider";
@@ -75,6 +76,8 @@ export default function AvvisiBox({ tipo, id = null }) {
     const { data } = await q;
     setAvvisi(data || []);
   }
+
+  useAutoAggiorna(carica, 30000);
 
   useEffect(() => {
     carica();

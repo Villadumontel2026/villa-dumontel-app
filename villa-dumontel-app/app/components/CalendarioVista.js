@@ -1,5 +1,6 @@
 "use client";
 
+import GrigliaTask from "./GrigliaTask";
 import { campo } from "../../lib/lingua";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
@@ -184,18 +185,7 @@ export default function CalendarioVista({
         {r.tipo === "pulizie" && (
           <div style={{ margin: "0.5rem 0" }}>
             <strong style={{ fontSize: "0.9rem" }}>{t("ro.indica")}</strong>
-            {task.map((tk) => (
-              <label key={tk.id || tk.nome_it} style={{ fontWeight: 400, display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                <input
-                  type="checkbox"
-                  name="voci"
-                  value={tk.nome_it}
-                  defaultChecked={String(r.descrizione || "").includes(tk.nome_it)}
-                  style={{ width: "auto", marginBottom: 0 }}
-                />
-                {campo(tk, "nome", lang)}
-              </label>
-            ))}
+            <GrigliaTask task={task} lang={lang} iniziali={String(r.descrizione || "").split(", ")} />
           </div>
         )}
         {r.tipo !== "pulizie" && (

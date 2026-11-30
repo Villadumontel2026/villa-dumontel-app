@@ -1,6 +1,9 @@
 "use client";
 
+import { useAutoAggiorna } from "../../../lib/aggiorna";
 import ChecklistPulizie from "../../components/ChecklistPulizie";
+import SessioniPulizia from "../../components/SessioniPulizia";
+import { eAperta } from "../../../lib/pulizie";
 import { useEffect, useState } from "react";
 import AvvisiBox from "../../components/AvvisiBox";
 import { applicaVista } from "../../../lib/vista";
@@ -106,6 +109,7 @@ export default function PaginaCollaboratrice() {
   useEffect(() => {
     caricaStati();
   }, []);
+  useAutoAggiorna(() => { if (collabId) { caricaStati(); return ricaricaRichieste(); } });
 
   async function iniziate(r) {
     setMsg(null);
@@ -335,6 +339,8 @@ export default function PaginaCollaboratrice() {
                 <p className="descrizione" style={{ margin: "0.15rem 0" }}>
                   {r.sotto_tipo === "fine_soggiorno"
                     ? "Pulizia di fine soggiorno"
+                    : r.sotto_tipo === "preparazione"
+                    ? "Preparazione dell'alloggio"
                     : r.sotto_tipo === "periodica"
                     ? "Pulizia periodica"
                     : "Tipo di pulizia da indicare"}
@@ -347,18 +353,19 @@ export default function PaginaCollaboratrice() {
                 </p>
                 {!r.convalidata_il && (
                   <p style={{ margin: "0.4rem 0" }}>
-                    <label style={{ margin: "0 0.5rem 0 0", fontWeight: 400 }}>
-                      Tipo{" "}
-                      <select
-                        value={r.sotto_tipo || ""}
-                        onChange={(e) => impostaTipo(r, e.target.value)}
-                        style={{ width: "auto", marginBottom: 0 }}
-                      >
-                        <option value="">— da indicare —</option>
-                        <option value="periodica">Periodica</option>
-                        <option value="fine_soggiorno">Fine soggiorno</option>
-                      </select>
-                    </label>
+                    {!eAperta(r.sotto_tipo) && (
+                      <label style={{ margin: "0 0.5rem 0 0", fontWeight: 400 }}>
+                        Tipo{" "}
+                        <select
+                          value={r.sotto_tipo || ""}
+                          onChange={(e) => impostaTipo(r, e.target.value)}
+                          style={{ width: "auto", marginBottom: 0 }}
+                        >
+                          <option value="">— da indicare —</option>
+                          <option value="periodica">Periodica</option>
+                        </select>
+                      </label>
+                    )}
                     <button type="button" className="btn btn-light" onClick={() => iniziate(r)}>
                       Pulizie iniziate
                     </button>
@@ -378,6 +385,9 @@ export default function PaginaCollaboratrice() {
                 <div style={{ margin: "0.5rem 0" }}>
                   <CalendarButton richiesta={r} />
                 </div>
+                {eAperta(r.sotto_tipo) ? (
+                  <SessioniPulizia r={r} ruolo="collaboratore" onCambio={ricaricaRichieste} />
+                ) : (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -402,6 +412,7 @@ export default function PaginaCollaboratrice() {
                     Pulizia fatta: conferma
                   </button>
                 </form>
+                )}
               </div>
             ))}
         </div>

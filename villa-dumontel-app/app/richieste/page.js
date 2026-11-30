@@ -1,5 +1,8 @@
 "use client";
 
+import GrigliaTask from "../components/GrigliaTask";
+import ZoneSelettore from "../components/ZoneSelettore";
+import { useAutoAggiorna } from "../../lib/aggiorna";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import FormRichiesta from "../components/FormRichiesta";
@@ -58,6 +61,8 @@ export default function RichiestePage() {
       .order("scadenza", { ascending: true, nullsFirst: false });
     setGeneriche(data || []);
   }
+
+  useAutoAggiorna(() => { caricaRichieste(); caricaGeneriche(); caricaTodo(); });
 
   async function aggiungiGenerica(e) {
     e.preventDefault();
@@ -254,6 +259,7 @@ export default function RichiestePage() {
       const altro = v("altro_task");
       descrizione = [...voci, ...(altro ? [altro] : [])].join(", ") || null;
     }
+    const zoneNuove = r.tipo === "pulizie" && f.zone ? f.zone.value || null : undefined;
     const { error } = await supabase
       .from("richieste")
       .update({
@@ -265,6 +271,7 @@ export default function RichiestePage() {
         pax: v("pax") ? parseInt(v("pax"), 10) : null,
         sotto_tipo: v("sotto_tipo"),
         descrizione,
+        ...(zoneNuove !== undefined ? { zone: zoneNuove } : {}),
         note: v("note"),
       })
       .eq("id", r.id);
@@ -553,24 +560,9 @@ export default function RichiestePage() {
             </label>
             {r.tipo === "pulizie" ? (
               <>
+                <ZoneSelettore famigliaId={r.famiglia_id} iniziale={r.zone} />
                 <label>Cosa fare</label>
-                {task.map((tk) => tk.nome_it).map((voce) => (
-                  <label
-                    key={voce}
-                    style={{ fontWeight: 400, display: "flex", alignItems: "center", gap: "0.4rem" }}
-                  >
-                    <input
-                      type="checkbox"
-                      name="voci"
-                      value={voce}
-                      defaultChecked={String(r.descrizione || "")
-                        .split(", ")
-                        .includes(voce)}
-                      style={{ width: "auto", marginBottom: 0 }}
-                    />
-                    {voce}
-                  </label>
-                ))}
+                <GrigliaTask task={task} iniziali={String(r.descrizione || "").split(", ")} />
                 <label>
                   Altre cose da fare (testo libero)
                   <input

@@ -1,17 +1,21 @@
 "use client";
 
+import { useAutoAggiorna } from "../../lib/aggiorna";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { dmy } from "../../lib/i18n";
 import PopupScheda from "./PopupEvento";
+import ChecklistPulizie from "./ChecklistPulizie";
+import SessioniPulizia from "./SessioniPulizia";
+import { eAperta, etichettaTipoPulizia } from "../../lib/pulizie";
 
-const euro = (n) => (n || n === 0 ? Number(n).toFixed(2) + " €" : "");
-
-// Fase di una pulizia: da_confermare -> confermata -> da_validare -> eseguita -> pagata
+// Fase di una pulizia: da_confermare -> confermata -> (da_validare) -> eseguita
 function fase(r, t) {
-  if (t && t.pagato_il) return "pagata";
-  if (t && t.stato === "approvato") return "eseguita";
-  if (t && t.stato === "da approvare") return "da_validare";
+  if (r.stato === "completata") return "eseguita";
+  if (!eAperta(r.sotto_tipo)) {
+    if (t && t.stato === "approvato") return "eseguita";
+    if (t && t.stato === "da approvare") return "da_validare";
+  }
   if (r.accettata_il || r.stato === "confermata") return "confermata";
   return "da_confermare";
 }
@@ -19,9 +23,8 @@ function fase(r, t) {
 const PASSI = [
   ["confermata", "Confermata"],
   ["eseguita", "Eseguita"],
-  ["pagata", "Pagata"],
 ];
-const ORDINE = { da_confermare: 0, confermata: 1, da_validare: 1.5, eseguita: 2, pagata: 3 };
+const ORDINE = { da_confermare: 0, confermata: 1, da_validare: 1.5, eseguita: 2 };
 
 function Passi({ f }) {
   const livello = f === "da_validare" ? 1 : ORDINE[f];
@@ -63,7 +66,7 @@ export default function ProcessoPulizie() {
   async function carica() {
     const { data: r } = await supabase
       .from("richieste")
-      .select("*, alloggi(nome), collaboratori(nome)")
+      .select("*, alloggi(nome), collaboratori(nome), famiglie(nome)")
       .eq("tipo", "pulizie")
       .not("stato", "in", "(annullata,rifiutata)")
       .order("data", { ascending: false })
@@ -72,6 +75,8 @@ export default function ProcessoPulizie() {
     const { data: t } = await supabase.from("turni_pulizia").select("*").not("richiesta_id", "is", null).neq("stato", "rifiutato");
     setTurni(t || []);
   }
+
+  useAutoAggiorna(carica);
 
   useEffect(() => {
     carica();
@@ -102,7 +107,6 @@ export default function ProcessoPulizie() {
 
   const conferma = (r, idCollab) => esegui(supabase.rpc("admin_pulizia_conferma", { p_richiesta: r.id, p_collab: idCollab || null, p_ore: null }));
   const eseguita = (r, ore) => esegui(supabase.rpc("admin_pulizia_eseguita", { p_richiesta: r.id, p_ore: ore }));
-  const pagata = (t, v) => esegui(supabase.rpc("admin_turno_pagato", { p_turno: t.id, p_pagato: v }));
 
   function segnaEseguita(r, t) {
     const proposta = (t && t.ore) || r.durata_ore || "";
@@ -118,82 +122,80 @@ export default function ProcessoPulizie() {
 
   const tDi = (r) => turni.find((t) => t.richiesta_id === r.id);
   const elenco = righe
-    .filter((r) => !(r.stato === "completata" && !tDi(r))) // vecchie pulizie senza turno
+    .filter((r) => !(r.stato === "completata" && !tDi(r) && !eAperta(r.sotto_tipo))) // vecchie pulizie senza turno
     .map((r) => ({ r, t: tDi(r), f: fase(r, tDi(r)) }));
   const aperte = elenco
-    .filter((x) => x.f !== "pagata")
+    .filter((x) => x.f !== "eseguita")
     .sort((a, b) => String(a.r.data || "9999").localeCompare(String(b.r.data || "9999")));
-  const pagate = elenco.filter((x) => x.f === "pagata");
+  const fatte = elenco.filter((x) => x.f === "eseguita");
 
-  const riga = ({ r, t, f }) => (
-    <div key={r.id} className="richiesta-item">
-      <strong>
-        {r.data ? dmy(r.data) : "Data da definire"}
-        {r.ora ? " · " + String(r.ora).slice(0, 5) : ""}
-      </strong>{" "}
-      &mdash; {r.alloggi?.nome}
-      <span className="muted">
-        {" "}
-        · {r.sotto_tipo === "fine_soggiorno" ? "fine soggiorno" : r.sotto_tipo === "periodica" ? "periodica" : "tipo da indicare"}
-        {r.collaboratori?.nome ? " · " + r.collaboratori.nome : ""}
-        {t ? " · " + t.ore + " h · " + euro(t.importo_dovuto) : r.durata_ore ? " · " + r.durata_ore + " h previste" : ""}
-      </span>
-      <Passi f={f} />
-      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-        {f === "da_confermare" && (
-          <>
-            {!r.collaboratore_id && (
-              <select
-                id={"col" + r.id}
-                defaultValue=""
-                style={{ width: "auto", marginBottom: 0 }}
-                aria-label="Collaboratrice"
+  const riga = ({ r, t, f }) => {
+    const fine = eAperta(r.sotto_tipo);
+    return (
+      <div key={r.id} className="richiesta-item">
+        <strong>
+          {r.data ? dmy(r.data) : "Data da definire"}
+          {r.ora ? " · " + String(r.ora).slice(0, 5) : ""}
+        </strong>{" "}
+        &mdash; {r.alloggi?.nome}
+        <span className="muted">
+          {" "}
+          · {etichettaTipoPulizia(r.sotto_tipo)}
+          {r.collaboratori?.nome ? " · " + r.collaboratori.nome : ""}
+          {t && !fine ? " · " + t.ore + " h" : r.durata_ore ? " · " + r.durata_ore + " h" : ""}
+        </span>
+        <Passi f={f} />
+        {fine && f !== "eseguita" && !r.descrizione && (
+          <p style={{ background: "#fff6e0", padding: "0.5rem 0.7rem", borderRadius: 8, margin: "0.3rem 0" }}>
+            {r.sotto_tipo === "preparazione" ? "Preparazione dell'alloggio" : "Fine soggiorno"}: vuoi indicare le pulizie da effettuare?{" "}
+            <a className="btn" style={{ padding: "0.2rem 0.8rem" }} href={"/richieste?id=" + r.id}>
+              Indica task e zone
+            </a>
+          </p>
+        )}
+        {r.descrizione && <ChecklistPulizie r={r} modifica={f !== "eseguita"} evidenziaNonFatte={f === "da_validare" || f === "eseguita"} />}
+        {fine && f !== "da_confermare" && <SessioniPulizia r={r} ruolo="admin" onCambio={carica} />}
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+          {f === "da_confermare" && (
+            <>
+              {!r.collaboratore_id && (
+                <select id={"col" + r.id} defaultValue="" style={{ width: "auto", marginBottom: 0 }} aria-label="Collaboratrice">
+                  <option value="">Collaboratrice…</option>
+                  {collab.filter((c) => !c.test).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nome}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <button
+                type="button"
+                className="btn"
+                disabled={occupato}
+                onClick={() => {
+                  const el = document.getElementById("col" + r.id);
+                  conferma(r, el && el.value ? parseInt(el.value, 10) : null);
+                }}
               >
-                <option value="">Collaboratrice…</option>
-                {collab.filter((c) => !c.test).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nome}
-                  </option>
-                ))}
-              </select>
-            )}
-            <button
-              type="button"
-              className="btn"
-              disabled={occupato}
-              onClick={() => {
-                const el = document.getElementById("col" + r.id);
-                conferma(r, el && el.value ? parseInt(el.value, 10) : null);
-              }}
-            >
-              Conferma
+                Conferma
+              </button>
+            </>
+          )}
+          {f === "confermata" && !fine && (
+            <button type="button" className="btn" disabled={occupato || !r.collaboratore_id} onClick={() => segnaEseguita(r, t)}>
+              Segna eseguita
             </button>
-          </>
-        )}
-        {f === "confermata" && (
-          <button type="button" className="btn" disabled={occupato || !r.collaboratore_id} onClick={() => segnaEseguita(r, t)}>
-            Segna eseguita
-          </button>
-        )}
-        {f === "confermata" && !r.collaboratore_id && <span className="muted">assegna una collaboratrice dalla richiesta</span>}
-        {f === "da_validare" && (
-          <button type="button" className="btn" disabled={occupato} onClick={() => eseguita(r, t.ore)}>
-            Valida ore ({t.ore} h)
-          </button>
-        )}
-        {f === "eseguita" && (
-          <button type="button" className="btn" disabled={occupato} onClick={() => pagata(t, true)}>
-            Segna pagata ({euro(t.importo_dovuto)})
-          </button>
-        )}
-        {f === "pagata" && (
-          <button type="button" className="btn btn-light" disabled={occupato} onClick={() => window.confirm("Annullare il pagamento di questa pulizia?") && pagata(t, false)}>
-            Annulla pagamento
-          </button>
-        )}
+          )}
+          {f === "confermata" && !r.collaboratore_id && <span className="muted">assegna una collaboratrice dalla richiesta</span>}
+          {f === "da_validare" && (
+            <button type="button" className="btn" disabled={occupato} onClick={() => eseguita(r, t.ore)}>
+              Valida ore ({t.ore} h)
+            </button>
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <>
@@ -213,12 +215,12 @@ export default function ProcessoPulizie() {
         {aperte.map(riga)}
       </div>
 
-      {pagate.length > 0 && (
+      {fatte.length > 0 && (
         <details className="card" style={{ marginBottom: "1.5rem" }}>
           <summary style={{ cursor: "pointer", fontWeight: 600 }}>
-            Pulizie pagate <span className="muted" style={{ fontWeight: 400 }}>({pagate.length})</span>
+            Pulizie eseguite <span className="muted" style={{ fontWeight: 400 }}>({fatte.length})</span>
           </summary>
-          <div style={{ marginTop: "0.6rem" }}>{pagate.slice(0, 40).map(riga)}</div>
+          <div style={{ marginTop: "0.6rem" }}>{fatte.slice(0, 40).map(riga)}</div>
         </details>
       )}
 
@@ -236,7 +238,7 @@ export default function ProcessoPulizie() {
                   p_ore: parseFloat(String(f.ore.value).replace(",", ".")),
                   p_tipo: f.tipo.value,
                   p_note: f.note.value || null,
-                  p_pagata: f.pagata.checked,
+                  p_pagata: false,
                 })
               );
               if (ok) setPopup(false);
@@ -278,15 +280,12 @@ export default function ProcessoPulizie() {
               <select name="tipo" defaultValue="periodica">
                 <option value="periodica">Pulizia periodica</option>
                 <option value="fine_soggiorno">Pulizia di fine soggiorno</option>
+                <option value="preparazione">Preparazione dell'alloggio</option>
               </select>
             </label>
             <label>
               Note
               <textarea name="note" />
-            </label>
-            <label style={{ display: "flex", gap: "0.5rem", alignItems: "center", fontWeight: 400 }}>
-              <input type="checkbox" name="pagata" style={{ width: "auto", marginBottom: 0 }} />
-              Già pagata alla collaboratrice
             </label>
             <button type="submit" className="btn" disabled={occupato}>
               Registra

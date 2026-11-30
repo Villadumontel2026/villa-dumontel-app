@@ -71,6 +71,7 @@ const it = {
   "voce.Pulizia cucina": "Pulizia cucina",
   "voce.Pulizia terrazzo/balcone": "Pulizia terrazzo/balcone",
   "voce.Riordino generale": "Riordino generale",
+  "voce.Pulizie generali": "Pulizie generali",
 
   "pm.titolo": "Proposta di modifica",
   "pm.da": "Da",
@@ -268,6 +269,8 @@ const it = {
   "f.pulFine": "Pulizia di fine soggiorno",
   "sotto.periodica": "Pulizia periodica",
   "sotto.fine_soggiorno": "Pulizia di fine soggiorno",
+  "sotto.preparazione": "Preparazione dell'alloggio",
+  "f.pulPrep": "Preparazione dell'alloggio (prima dell'arrivo)",
   "f.partenzaDa": "Partenza da",
   "f.arrivoA": "Arrivo a",
   "f.errTratta": "Indica la partenza e l'arrivo (devono essere diversi).",
@@ -387,6 +390,7 @@ const en = {
   "voce.Pulizia cucina": "Clean kitchen",
   "voce.Pulizia terrazzo/balcone": "Clean terrace/balcony",
   "voce.Riordino generale": "General tidying",
+  "voce.Pulizie generali": "General cleaning",
 
   "pm.titolo": "Proposed change",
   "pm.da": "From",
@@ -574,6 +578,8 @@ const en = {
   "f.pulFine": "End-of-stay cleaning",
   "sotto.periodica": "Regular cleaning",
   "sotto.fine_soggiorno": "End-of-stay cleaning",
+  "sotto.preparazione": "Apartment preparation",
+  "f.pulPrep": "Apartment preparation (before arrival)",
   "f.partenzaDa": "Departing from",
   "f.arrivoA": "Arriving at",
   "f.errTratta": "Please choose departure and arrival (they must be different).",

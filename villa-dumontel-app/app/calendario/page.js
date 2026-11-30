@@ -1,5 +1,6 @@
 "use client";
 
+import { useTickAggiorna } from "../../lib/aggiorna";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useApp } from "../components/AppProvider";
@@ -56,6 +57,8 @@ export default function CalendarioPage() {
     setToken(data);
   }
 
+  const tick = useTickAggiorna();
+
   useEffect(() => {
     async function inizia() {
       const {
@@ -83,7 +86,7 @@ export default function CalendarioPage() {
       setCaricamento(false);
     }
     inizia();
-  }, []);
+  }, [tick]);
 
   async function rigenera() {
     if (!window.confirm(t("cal.confermaRigenera"))) return;

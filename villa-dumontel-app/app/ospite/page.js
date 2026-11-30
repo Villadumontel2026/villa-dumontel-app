@@ -1,5 +1,6 @@
 "use client";
 
+import { useTickAggiorna } from "../../lib/aggiorna";
 import { campo } from "../../lib/lingua";
 import { useEffect, useState } from "react";
 import { applicaVista } from "../../lib/vista";
@@ -66,6 +67,8 @@ export default function OspiteHome() {
   const [novita, setNovita] = useState([]);
   const [pop, setPop] = useState(null);
 
+  const tick = useTickAggiorna();
+
   useEffect(() => {
     async function carica() {
       const {
@@ -123,7 +126,7 @@ export default function OspiteHome() {
     }
 
     carica();
-  }, []);
+  }, [tick]);
 
   const oggi = new Date().toISOString().slice(0, 10);
   const fra2 = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);

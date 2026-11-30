@@ -1,5 +1,7 @@
 "use client";
 
+import GrigliaTask from "../../components/GrigliaTask";
+import { useAutoAggiorna } from "../../../lib/aggiorna";
 import { campo } from "../../../lib/lingua";
 import { useEffect, useState } from "react";
 import { applicaVista } from "../../../lib/vista";
@@ -47,6 +49,8 @@ export default function RichiesteOspitePage() {
       .order("data", { ascending: true });
     setRichieste(data || []);
   }
+
+  useAutoAggiorna(() => { if (famigliaId) return carica(famigliaId); });
 
   useEffect(() => {
     async function inizia() {
@@ -199,21 +203,7 @@ export default function RichiesteOspitePage() {
           <details style={{ margin: "0.5rem 0" }}>
             <summary style={{ cursor: "pointer" }}>{t("ro.indica")}</summary>
             <form onSubmit={(e) => salvaCosaFare(e, r)} style={{ marginTop: "0.5rem" }}>
-              {task.map((tk) => tk.nome_it).map((voce) => (
-                <label
-                  key={voce}
-                  style={{ fontWeight: 400, display: "flex", alignItems: "center", gap: "0.4rem" }}
-                >
-                  <input
-                    type="checkbox"
-                    name="voci"
-                    value={voce}
-                    defaultChecked={String(r.descrizione || "").includes(voce)}
-                    style={{ width: "auto", marginBottom: 0 }}
-                  />
-                  {campo(task.find((x) => x.nome_it === voce), "nome", lang) || voce}
-                </label>
-              ))}
+              <GrigliaTask task={task} lang={lang} iniziali={String(r.descrizione || "").split(", ")} />
               <label>
                 {t("ro.noteChi")}
                 <textarea name="note" defaultValue={r.note || ""}></textarea>

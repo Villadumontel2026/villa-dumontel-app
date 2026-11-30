@@ -1,6 +1,7 @@
 "use client";
 
 import ChecklistPulizie from "./ChecklistPulizie";
+import SessioniPulizia from "./SessioniPulizia";
 import { useEffect, useState } from "react";
 import { zoneAlloggio } from "../../lib/zoneAlloggio";
 import { traduciZone } from "../../lib/lingua";
@@ -115,7 +116,15 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null }) {
         ))}
       </dl>
       {r.tipo === "pulizie" && r.descrizione && (
-        <ChecklistPulizie key={r.id + String((r.task_fatti || []).length)} r={r} modifica={admin && r.stato !== "annullata"} />
+        <ChecklistPulizie
+          key={r.id + String((r.task_fatti || []).length)}
+          r={r}
+          modifica={admin && r.stato !== "annullata"}
+          evidenziaNonFatte={admin && (!!r.convalidata_il || r.stato === "completata")}
+        />
+      )}
+      {admin && r.tipo === "pulizie" && (r.sotto_tipo === "fine_soggiorno" || r.sotto_tipo === "preparazione") && r.stato !== "annullata" && r.stato !== "nuova" && r.stato !== "in gestione" && (
+        <SessioniPulizia r={r} ruolo="admin" />
       )}
       {r.tipo === "pulizie" && (
         <FotoRichiesta richiestaId={r.id} famigliaId={r.famiglia_id} puoAggiungere={admin || r.stato !== "annullata"} />

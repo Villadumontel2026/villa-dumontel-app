@@ -1,5 +1,6 @@
 "use client";
 
+import { useAutoAggiorna } from "../../lib/aggiorna";
 import ListaSfumata from "../components/ListaSfumata";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
@@ -56,6 +57,8 @@ export default function AdminHome() {
     const { data: evs } = await supabase.from("eventi").select("*").order("data_inizio", { ascending: true }).limit(1000);
     setEventiCal(evs || []);
   }
+
+  useAutoAggiorna(() => { ricarica(); caricaTodo(); });
 
   useEffect(() => {
     async function carica() {

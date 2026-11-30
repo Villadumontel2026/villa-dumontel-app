@@ -1,5 +1,6 @@
 "use client";
 
+import GrigliaTask from "./GrigliaTask";
 import { nomeGruppo } from "./GruppoTitolo";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
@@ -539,6 +540,7 @@ export default function FormRichiesta({
                 <option value="">{t("f.pulDaIndicare")}</option>
                 <option value="periodica">{t("f.pulPeriodica")}</option>
                 <option value="fine_soggiorno">{t("f.pulFine")}</option>
+                <option value="preparazione">{t("f.pulPrep")}</option>
               </select>
               {suggerisceFine && !pulTocco && (
                 <span className="muted" style={{ fontSize: "0.85em" }}>
@@ -582,23 +584,16 @@ export default function FormRichiesta({
             </>
           )}
           <label>{t("f.cosaServe")}</label>
-          <div className="vd-voci">
-            {task.map((tk) => tk.nome_it).map((voce) => (
-              <label key={voce} className="vd-voce">
-                <input type="checkbox" name="voci" value={voce} style={{ width: "auto", marginBottom: 0 }} />
-                {campo(task.find((x) => x.nome_it === voce), "nome", lang) || voce}
-              </label>
-            ))}
+          <GrigliaTask task={task} lang={lang}>
             <label className="vd-voce">
               <input
                 type="checkbox"
                 checked={false}
                 onChange={() => setAltri([...altri, ""])}
-                style={{ width: "auto", marginBottom: 0 }}
               />
               {lang === "en" ? "Other" : "Altro"}
             </label>
-          </div>
+          </GrigliaTask>
           {altri.map((v, i) => (
             <div key={i} style={{ display: "flex", gap: "0.4rem", alignItems: "center", marginBottom: "0.5rem" }}>
               <input
