@@ -188,6 +188,10 @@ export default function AdminHome() {
     (r) => r.tipo === "pulizie" && !r.collaboratore_id && ["nuova", "in gestione", "confermata"].includes(r.stato)
   );
   const proposte = richieste.filter((r) => r.proposta_data);
+  const nuoveAltre = nuove.filter((r) => r.tipo !== "pulizie");
+  const pulizieAperte = Array.from(
+    new Map([...nuove.filter((r) => r.tipo === "pulizie"), ...pulizieDaAssegnare].map((r) => [r.id, r])).values()
+  ).sort((a, b) => String(a.data || "9999").localeCompare(String(b.data || "9999")));
   const inAttesa = (r) => r.stato === "nuova" || r.stato === "in gestione";
 
   const dettaglio = (r) =>
@@ -222,6 +226,7 @@ export default function AdminHome() {
       <p className="descrizione" style={{ margin: "0.15rem 0 0" }}>
         {r.famiglie?.nome} · {r.alloggi?.nome}
         {r.descrizione ? ` — ${r.descrizione}` : ""}
+        {r.tipo === "pulizie" && !r.collaboratore_id ? " (senza collaboratrice)" : ""}
         {inAttesa(r) ? " (da confermare)" : ""}
         {r.proposta_data ? " (proposta inviata)" : ""}
       </p>
@@ -229,6 +234,11 @@ export default function AdminHome() {
         <button type="button" className="btn btn-light" style={{ padding: "0.25rem 0.8rem" }} onClick={() => setPop(r)}>
           Apri
         </button>
+        {r.tipo === "pulizie" && !r.collaboratore_id && (
+          <a className="btn btn-light" style={{ padding: "0.25rem 0.8rem" }} href={"/richieste?id=" + r.id}>
+            Assegna
+          </a>
+        )}
         {r.creato_il && <span className="creata">{fmtCreata("it", r.creato_il)}</span>}
       </p>
     </div>
@@ -260,12 +270,12 @@ export default function AdminHome() {
         <h2 style={{ marginTop: 0 }}>Da tenere d'occhio</h2>
         {nulla && <p className="muted" style={{ margin: 0 }}>Tutto a posto: nessuna richiesta in sospeso.</p>}
 
-        {nuove.length > 0 && (
-          <Sezione titolo="Richieste da confermare" n={nuove.length} primo>
-            {["ristorante", "attivita", "trasporto", "pulizie"]
-              .concat(Array.from(new Set(nuove.map((r) => r.tipo))).filter((x) => !["ristorante", "attivita", "trasporto", "pulizie"].includes(x)))
+        {nuoveAltre.length > 0 && (
+          <Sezione titolo="Richieste da confermare" n={nuoveAltre.length} primo>
+            {["ristorante", "attivita", "trasporto"]
+              .concat(Array.from(new Set(nuoveAltre.map((r) => r.tipo))).filter((x) => !["ristorante", "attivita", "trasporto"].includes(x)))
               .map((tp) => {
-                const lista = nuove.filter((r) => r.tipo === tp);
+                const lista = nuoveAltre.filter((r) => r.tipo === tp);
                 if (!lista.length) return null;
                 return (
                   <div key={tp} style={{ margin: "0.6rem 0" }}>
@@ -279,19 +289,9 @@ export default function AdminHome() {
           </Sezione>
         )}
 
-        {pulizieDaAssegnare.length > 0 && (
-          <Sezione titolo="Pulizie senza collaboratrice" n={pulizieDaAssegnare.length}>
-            {pulizieDaAssegnare.slice(0, 6).map((r) => (
-              <p key={r.id} style={{ margin: "0.3rem 0", display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-                <span>
-                  <strong>{r.data ? fmtData(lang, r.data, false) : "Data da definire"}</strong> — {r.alloggi?.nome}
-                  <span className="muted"> · {etichettaTipoPulizia(r.sotto_tipo)}</span>
-                </span>
-                <a className="btn btn-light" style={{ padding: "0.2rem 0.8rem" }} href={"/richieste?id=" + r.id}>
-                  Assegna
-                </a>
-              </p>
-            ))}
+        {pulizieAperte.length > 0 && (
+          <Sezione titolo="Pulizie" n={pulizieAperte.length} primo={nuoveAltre.length === 0}>
+            <ListaSfumata elementi={pulizieAperte} render={dettaglio} quanti={3} />
           </Sezione>
         )}
 
