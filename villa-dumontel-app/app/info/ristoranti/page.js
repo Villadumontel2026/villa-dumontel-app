@@ -12,7 +12,7 @@ import Testo from "../../components/Testo";
 
 export const dynamic = "force-dynamic";
 
-const ORDINE_GRUPPI = ["Entrèves", "Val Ferret", "Courmayeur", "On the slopes", "Valdigne", "Aosta area", "Chamonix", "Elsewhere"];
+const ORDINE_GRUPPI = ["Entrèves", "Val Ferret", "Courmayeur", "On the slopes", "La Thuile", "Pila", "Cervinia", "Valdigne", "Aosta area", "Chamonix", "Elsewhere"];
 
 export default async function RistorantiPage() {
   const { data: posti } = await supabase
