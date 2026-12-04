@@ -305,6 +305,9 @@ const it = {
   "i.intro":
     "Tutto quello che serve per organizzare il soggiorno: contatti, ristoranti, bar e attività consigliate nei dintorni.",
   "i.back": "← Informazioni",
+  "i.nov": "Novità della stagione",
+  "i.novSub": "Nuovi locali, attività e notizie",
+  "nov.locali": "Nuovi locali e attività",
   "i.gen": "Informazioni generali",
   "i.genSub": "Contatti, wifi e indirizzo",
   "i.rist": "Ristoranti",
@@ -613,6 +616,9 @@ const en = {
   "i.intro":
     "Everything you need to organise your stay: contacts, restaurants, bars and recommended activities nearby.",
   "i.back": "← Information",
+  "i.nov": "What's new this season",
+  "i.novSub": "New places, activities and news",
+  "nov.locali": "New places and activities",
   "i.gen": "General information",
   "i.genSub": "Contacts, wifi and address",
   "i.rist": "Restaurants",

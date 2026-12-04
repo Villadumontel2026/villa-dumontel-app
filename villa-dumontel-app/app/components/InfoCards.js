@@ -6,7 +6,7 @@ import { useApp } from "./AppProvider";
 export default function InfoCards({ sezioni }) {
   const { t, ruolo, pronto } = useApp();
   if (!pronto) return null;
-  const base = ruolo === "collaboratore" ? sezioni.filter((s) => s.href === "/info/generale") : sezioni;
+  const base = ruolo === "collaboratore" ? sezioni.filter((s) => s.href === "/info/generale" || s.tutti) : sezioni;
   const visibili = base.filter((s) => !s.soloAdmin || ruolo === "admin");
   return (
     <div style={{ display: "grid", gap: "1rem" }}>
