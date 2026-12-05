@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import PromemoriaRiscaldamento, { eAutunnoInverno } from "../../components/PromemoriaRiscaldamento";
 import { Cestino } from "../../components/IconeAzione";
 import { caricaDocumento, eliminaDocumento, apriDocumento } from "../../../lib/documenti";
 
@@ -46,6 +47,7 @@ export default function EventoAdminPage() {
   const [avvisa, setAvvisa] = useState(true);
   const [attesa, setAttesa] = useState(false);
   const [errore, setErrore] = useState(null);
+  const [chiediRisc, setChiediRisc] = useState(null);
 
   const set = (campo, valore) => setF((prev) => ({ ...prev, [campo]: valore }));
 
@@ -269,6 +271,10 @@ export default function EventoAdminPage() {
     if (falliti.length) {
       return setErrore("Evento salvato, ma non sono stati caricati: " + falliti.join(", "));
     }
+    if (!id && f.tipo_evento === "arrivo" && eAutunnoInverno(f.data_inizio)) {
+      setChiediRisc({ data: f.data_inizio, famId: f.per_tipo === "famiglia" ? Number(f.per_famiglia_id) : null, nome: nomeFam });
+      return;
+    }
     window.location.href = "/calendario";
   }
 
@@ -342,6 +348,14 @@ export default function EventoAdminPage() {
         {f.tipo_evento === "arrivo" ? "arrivo" : f.tipo_evento === "partenza" ? "fine soggiorno" : "evento"}
       </h1>
 
+      {chiediRisc && (
+        <PromemoriaRiscaldamento
+          dataArrivo={chiediRisc.data}
+          famigliaId={chiediRisc.famId}
+          nomeFamiglia={chiediRisc.nome}
+          onFine={() => (window.location.href = "/calendario")}
+        />
+      )}
       <form onSubmit={salva} className="card" style={{ maxWidth: 640 }}>
         <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem" }}>
           <strong>Tipo</strong>

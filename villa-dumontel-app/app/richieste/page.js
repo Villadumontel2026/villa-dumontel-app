@@ -762,7 +762,7 @@ export default function RichiestePage() {
             <strong>{g.testo}</strong>
             <p className="descrizione" style={{ margin: "0.15rem 0" }}>
               {g.famiglie?.nome ? g.famiglie.nome : "Generale"}
-              {g.scadenza ? ` — entro il ${g.scadenza}` : ""}
+              {g.scadenza ? ` — entro il ${g.scadenza}` : ""}{g.scadenza && g.ora_avviso ? ` alle ${String(g.ora_avviso).slice(0, 5)}` : ""}
             </p>
             <div className="stato-actions">
               {g.stato === "fatta" ? (
