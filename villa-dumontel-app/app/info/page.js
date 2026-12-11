@@ -3,6 +3,7 @@ import NovitaAdminBox from "../components/NovitaAdminBox";
 import InfoCards from "../components/InfoCards";
 
 const SEZIONI = [
+  { href: "https://www.courmayeur-montblanc.com/piste-impianti/situazione-live/", titolo: "i.funi", descrizione: "i.funiSub", tutti: true, esterno: true },
   { href: "/novita", titolo: "i.nov", descrizione: "i.novSub", tutti: true },
   { href: "/info/generale", titolo: "i.gen", descrizione: "i.genSub" },
   { href: "/info/utili", titolo: "i.utili", descrizione: "i.utiliSub" },

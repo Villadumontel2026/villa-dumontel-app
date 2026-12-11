@@ -255,6 +255,12 @@ export default function OspiteHome() {
         </a>
       )}
 
+      <p style={{ margin: "0 0 1.25rem" }}>
+        <a href="https://www.courmayeur-montblanc.com/piste-impianti/situazione-live/" target="_blank" rel="noreferrer" className="btn btn-light">
+          {t("i.funi")} →
+        </a>
+      </p>
+
       <h2 style={{ marginTop: "0.5rem" }}>{t("oh.cosaFare")}</h2>
       <div className="azioni-grid">
         {azioni.map((a) => (

@@ -9,6 +9,7 @@ import { fmtData, traduciSotto } from "../../lib/i18n";
 import { periodoEvento } from "../../lib/eventi";
 import AllegatiEvento from "./AllegatiEvento";
 import SelettoreNumero from "./SelettoreNumero";
+import { PromemoriaRapido } from "./AzioniPrenotazione";
 import PopupScheda, { RichiestaDettaglio } from "./PopupEvento";
 import CancellaRichiesta from "./CancellaRichiesta";
 
@@ -232,6 +233,11 @@ export default function CalendarioVista({
             </div>
           )}
           <AllegatiEvento eventoId={e.id} />
+          {amministratore && (
+            <div style={{ marginTop: "0.9rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+              <PromemoriaRapido etichetta={r.titolo} data={e.data_inizio} famigliaId={e.per_famiglia_id} />
+            </div>
+          )}
         </PopupScheda>
       );
     }

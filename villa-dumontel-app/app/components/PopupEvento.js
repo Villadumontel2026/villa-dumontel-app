@@ -8,6 +8,7 @@ import { traduciZone } from "../../lib/lingua";
 import { useApp } from "./AppProvider";
 import { fmtData, traduciSotto } from "../../lib/i18n";
 import FotoRichiesta from "./FotoRichiesta";
+import AzioniPrenotazione from "./AzioniPrenotazione";
 
 // Finestra (pop-up) per vedere in modo chiaro un evento o una richiesta.
 // azioneModifica: { href } oppure { onClick }  -> mostra la matita in alto
@@ -72,12 +73,14 @@ const STATO_CHIAVE = {
 };
 
 // Riepilogo chiaro di una richiesta (trasporto, ristorante, attivita, pulizie)
-export function RichiestaDettaglio({ r, admin = false, azioni = null }) {
+export function RichiestaDettaglio({ r, admin = false, azioni = null, azioniAdmin = true }) {
   const { t, lang, voci } = useApp();
   const [zoneTutte, setZoneTutte] = useState([]);
   useEffect(() => {
     if (r.zone && lang !== "it") zoneAlloggio().then(setZoneTutte);
   }, [r.zone, lang]);
+  const [statoLoc, setStatoLoc] = useState(null);
+  const stato = statoLoc || r.stato;
   const righe = [];
   const add = (k, v) => v !== null && v !== undefined && v !== "" && righe.push([k, v]);
 
@@ -98,12 +101,12 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null }) {
   if (r.durata_ore) add(t("c.durata"), `${r.durata_ore} ${t("c.ore")}`);
   if (admin && r.tipo === "pulizie" && r.collaboratore_id === null) add(lang === "en" ? "Cleaner" : "Collaboratrice", lang === "en" ? "not assigned" : "da assegnare");
 
-  const chiave = STATO_CHIAVE[r.stato];
+  const chiave = STATO_CHIAVE[stato];
   return (
     <div>
       <p style={{ margin: "0 0 0.6rem" }}>
-        <span className={"badge badge-" + String(r.stato).replace(" ", "-")}>
-          {admin ? r.stato : chiave ? t(chiave) : r.stato}
+        <span className={"badge badge-" + String(stato).replace(" ", "-")}>
+          {admin ? stato : chiave ? t(chiave) : stato}
         </span>{" "}
         <strong>{t("tipo." + r.tipo)}</strong>
       </p>
@@ -171,6 +174,9 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null }) {
           </strong>
           {r.cancellazione_nota && <p style={{ margin: "0.2rem 0 0", whiteSpace: "pre-line" }}>{r.cancellazione_nota}</p>}
         </div>
+      )}
+      {admin && azioniAdmin && r.stato !== "annullata" && r.stato !== "completata" && (
+        <AzioniPrenotazione r={r} stato={stato} onStato={setStatoLoc} />
       )}
       {azioni && <div style={{ marginTop: "0.8rem", display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>{azioni}</div>}
     </div>

@@ -92,6 +92,7 @@ const it = {
   "cv.avvisoOspite": "Lo staff della villa verrà avvisato della modifica; se la richiesta era confermata tornerà in attesa di conferma.",
   "av.titolo": "Avvisi",
   "av.letti": "Segna come letti",
+  "av.letto": "Letto",
   "av.apri": "Apri",
   "cal.mioTitolo": "Il mio calendario",
   "cal.abbonamento": "Abbonamento al calendario del telefono",
@@ -305,6 +306,8 @@ const it = {
   "i.intro":
     "Tutto quello che serve per organizzare il soggiorno: contatti, ristoranti, bar e attività consigliate nei dintorni.",
   "i.back": "← Informazioni",
+  "i.funi": "Situazione piste e impianti",
+  "i.funiSub": "Piste e impianti aperti, in tempo reale (sito delle funivie)",
   "i.nov": "Novità della stagione",
   "i.novSub": "Nuovi locali, attività e notizie",
   "nov.locali": "Nuovi locali e attività",
@@ -414,6 +417,7 @@ const en = {
   "cv.avvisoOspite": "The villa team will be notified of the change; if the request was confirmed it will go back to awaiting confirmation.",
   "av.titolo": "Notices",
   "av.letti": "Mark as read",
+  "av.letto": "Read",
   "av.apri": "Open",
   "cal.mioTitolo": "My calendar",
   "cal.abbonamento": "Subscribe on your phone's calendar",
@@ -616,6 +620,8 @@ const en = {
   "i.intro":
     "Everything you need to organise your stay: contacts, restaurants, bars and recommended activities nearby.",
   "i.back": "← Information",
+  "i.funi": "Slopes and lifts status",
+  "i.funiSub": "Open slopes and lifts, live (lift company website)",
   "i.nov": "What's new this season",
   "i.novSub": "New places, activities and news",
   "nov.locali": "New places and activities",

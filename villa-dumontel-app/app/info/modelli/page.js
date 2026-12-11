@@ -252,11 +252,11 @@ export default function ModelliPage() {
             @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap");
             @media print {
               @page { size: ${f.pagina}; margin: 0; }
-              html, body { background: #fff !important; }
+              html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
               body * { visibility: hidden !important; }
               .foglio, .foglio * { visibility: visible !important; }
               .no-stampa-box { height: auto !important; overflow: visible !important; }
-              .foglio { position: fixed !important; left: 0; top: 0; transform: none !important; border: none !important; box-shadow: none !important; width: ${f.w}mm !important; height: ${f.h}mm !important; }
+              .foglio { position: fixed !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; margin: 0 !important; border: none !important; box-shadow: none !important; width: ${f.w}mm !important; height: ${f.h}mm !important; }
             }
           `,
         }}

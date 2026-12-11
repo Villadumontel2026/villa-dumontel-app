@@ -11,7 +11,7 @@ export default function InfoCards({ sezioni }) {
   return (
     <div style={{ display: "grid", gap: "1rem" }}>
       {visibili.map((s) => (
-        <a key={s.href} href={s.href} className="card" style={{ display: "block" }}>
+        <a key={s.href} href={s.href} {...(s.esterno ? { target: "_blank", rel: "noreferrer" } : {})} className="card" style={{ display: "block" }}>
           <h2 style={{ marginBottom: "0.25rem" }}>{t(s.titolo)}</h2>
           <p className="muted" style={{ margin: 0 }}>
             {t(s.descrizione)}

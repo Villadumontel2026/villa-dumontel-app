@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useApp } from "./AppProvider";
 import PopupScheda, { RichiestaDettaglio } from "./PopupEvento";
+import { PromemoriaRapido } from "./AzioniPrenotazione";
 import AllegatiEvento from "./AllegatiEvento";
 import { periodoEvento } from "../../lib/eventi";
 import { fmtData } from "../../lib/i18n";
@@ -89,6 +90,13 @@ export default function AvvisiBox({ tipo, id = null }) {
     window.dispatchEvent(new Event("vd-avvisi"));
   }
 
+  async function segnaLetto(a) {
+    const { error } = await supabase.rpc("segna_avviso_letto", { p_id: a.id });
+    if (error) return;
+    setAvvisi((prev) => prev.filter((x) => x.id !== a.id));
+    window.dispatchEvent(new Event("vd-avvisi"));
+  }
+
   if (avvisi.length === 0 && !dettaglio) return null;
 
   const popup = dettaglio && (
@@ -106,6 +114,11 @@ export default function AvvisiBox({ tipo, id = null }) {
           </div>
         )}
         <AllegatiEvento eventoId={dettaglio.evento.id} />
+        {tipo === "admin" && (
+          <div style={{ marginTop: "0.9rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+            <PromemoriaRapido etichetta={dettaglio.evento.titolo} data={dettaglio.evento.data_inizio} famigliaId={dettaglio.evento.per_famiglia_id} />
+          </div>
+        )}
       </PopupScheda>
     ) : (
       <PopupScheda
@@ -138,7 +151,10 @@ export default function AvvisiBox({ tipo, id = null }) {
                 {t("av.apri")}
               </button>
             </>
-          )}
+          )}{" "}
+          <button type="button" className="btn btn-light" style={{ padding: "0.15rem 0.6rem" }} onClick={() => segnaLetto(a)}>
+            {t("av.letto")}
+          </button>
         </p>
       ))}
       <p style={{ margin: "0.6rem 0 0", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
