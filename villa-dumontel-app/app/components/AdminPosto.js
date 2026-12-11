@@ -46,6 +46,18 @@ function Campi({ posto = {}, gruppi = [], conGruppo, nuovoDefault }) {
         />
       </ModificaLingue>
       <label>
+        Telefono con prefisso (facoltativo, es. +39 0165 123456)
+        <input type="tel" name="telefono" defaultValue={posto.telefono || ""} />
+      </label>
+      <label>
+        Nome di chi risponde (facoltativo, es. Guido): usato nel messaggio WhatsApp
+        <input type="text" name="referente" defaultValue={posto.referente || ""} />
+      </label>
+      <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontWeight: 400 }}>
+        <input type="checkbox" name="whatsapp" defaultChecked={!!posto.whatsapp} style={{ width: "auto", marginBottom: 0 }} />
+        Risponde su WhatsApp
+      </label>
+      <label>
         Indirizzo (facoltativo)
         <input type="text" name="indirizzo" defaultValue={posto.indirizzo || ""} />
       </label>
@@ -72,6 +84,9 @@ function leggi(f, conGruppo) {
     perche_fr: v("perche_fr"),
     quando_fr: v("quando_fr"),
     indirizzo: v("indirizzo"),
+    telefono: v("telefono"),
+    referente: v("referente"),
+    whatsapp: !!(f.whatsapp && f.whatsapp.checked),
   };
 }
 

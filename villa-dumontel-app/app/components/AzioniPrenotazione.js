@@ -1,9 +1,60 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 
 const APERTE = ["nuova", "in gestione"];
+
+// Numero in formato internazionale per wa.me / tel (default Italia)
+function cifre(tel) {
+  let d = String(tel || "").replace(/[^\d+]/g, "");
+  if (d.startsWith("+")) return d.slice(1).replace(/\D/g, "");
+  d = d.replace(/\D/g, "");
+  if (d.startsWith("00")) return d.slice(2);
+  return d.length <= 11 ? "39" + d : d;
+}
+
+// Contatta il locale: WhatsApp con messaggio gia' scritto, chiamata e sito
+function ContattaLocale({ r }) {
+  const [posto, setPosto] = useState(null);
+  useEffect(() => {
+    if (!r.posto_id) return;
+    supabase
+      .from("posti")
+      .select("nome, telefono, whatsapp, sito_web, referente")
+      .eq("id", r.posto_id)
+      .maybeSingle()
+      .then(({ data }) => setPosto(data || null));
+  }, [r.posto_id]);
+  if (!posto || (!posto.telefono && !posto.sito_web)) return null;
+  const dmy = r.data ? String(r.data).split("-").reverse().join("/") : "";
+  const ora = r.ora ? String(r.ora).slice(0, 5) : "";
+  const chi = r.nome_prenotazione || r.famiglie?.nome || "";
+  const dettagli = `${dmy}${ora ? " alle " + ora : ""}${r.pax ? ", " + r.pax + " persone" : ""}`;
+  const testo = posto.referente
+    ? `Ciao ${posto.referente}! Tutto bene? Prenotazione per ${chi}:\n${dettagli}`
+    : `Buongiorno, vorrei prenotare ${r.tipo === "ristorante" ? "un tavolo" : ""} per ${r.pax || ""} persone il ${dmy}${ora ? " alle " + ora : ""}${chi ? ", a nome " + chi : ""}. Grazie!`;
+  const n = posto.telefono ? cifre(posto.telefono) : null;
+  return (
+    <>
+      {n && posto.whatsapp && (
+        <a className="btn btn-light" target="_blank" rel="noreferrer" href={"https://wa.me/" + n + "?text=" + encodeURIComponent(testo)}>
+          WhatsApp
+        </a>
+      )}
+      {n && (
+        <a className="btn btn-light" href={"tel:+" + n}>
+          Chiama
+        </a>
+      )}
+      {posto.sito_web && (
+        <a className="btn btn-light" target="_blank" rel="noreferrer" href={/^https?:/.test(posto.sito_web) ? posto.sito_web : "https://" + posto.sito_web}>
+          Sito
+        </a>
+      )}
+    </>
+  );
+}
 
 // Promemoria rapido (con nota) per un singolo evento o prenotazione: crea una richiesta generica
 export function PromemoriaRapido({ etichetta, data, famigliaId }) {
@@ -115,6 +166,7 @@ export default function AzioniPrenotazione({ r, stato, onStato }) {
             Approvata
           </button>
         )}
+        {(r.tipo === "ristorante" || r.tipo === "attivita") && <ContattaLocale r={r} />}
         <PromemoriaRapido etichetta={etichetta} data={r.data} famigliaId={r.famiglia_id} />
       </div>
       {APERTE.includes(stato) && aeroporto && (
