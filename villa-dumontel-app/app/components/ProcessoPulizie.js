@@ -62,6 +62,7 @@ export default function ProcessoPulizie() {
   const [popup, setPopup] = useState(false);
   const [msg, setMsg] = useState(null);
   const [occupato, setOccupato] = useState(false);
+  const [modPer, setModPer] = useState(null);
 
   async function carica() {
     const { data: r } = await supabase
@@ -153,7 +154,7 @@ export default function ProcessoPulizie() {
             </a>
           </p>
         )}
-        {r.descrizione && <ChecklistPulizie r={r} modifica={f !== "eseguita"} evidenziaNonFatte={f === "da_validare" || f === "eseguita"} />}
+        {r.descrizione && <ChecklistPulizie r={r} modifica={true} evidenziaNonFatte={f === "da_validare" || f === "eseguita"} />}
         {fine && f !== "da_confermare" && <SessioniPulizia r={r} ruolo="admin" onCambio={carica} />}
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
           {f === "da_confermare" && (
@@ -187,12 +188,45 @@ export default function ProcessoPulizie() {
             </button>
           )}
           {f === "confermata" && !r.collaboratore_id && <span className="muted">assegna una collaboratrice dalla richiesta</span>}
+          {f === "eseguita" && !fine && (
+            <button type="button" className="btn btn-light" disabled={occupato} onClick={() => setModPer(modPer === r.id ? null : r.id)}>
+              Modifica data e ore
+            </button>
+          )}
           {f === "da_validare" && (
             <button type="button" className="btn" disabled={occupato} onClick={() => eseguita(r, t.ore)}>
               Valida ore ({t.ore} h)
             </button>
           )}
         </div>
+        {modPer === r.id && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const fm = e.target;
+              const ok = await esegui(
+                supabase.rpc("admin_pulizia_modifica", {
+                  p_richiesta: r.id,
+                  p_data: fm.data.value,
+                  p_ore: parseFloat(String(fm.ore.value).replace(",", ".")),
+                })
+              );
+              if (ok) setModPer(null);
+            }}
+            style={{ marginTop: "0.5rem", padding: "0.6rem", background: "#f4f1e8", borderRadius: 8 }}
+          >
+            <label>
+              Data
+              <input type="date" name="data" required defaultValue={r.data ? String(r.data).slice(0, 10) : ""} />
+            </label>
+            <label>
+              Ore
+              <input type="number" name="ore" step="0.5" min="0.5" required defaultValue={(t && t.ore) || r.durata_ore || ""} />
+            </label>
+            <button type="submit" className="btn" disabled={occupato}>Salva</button>{" "}
+            <button type="button" className="btn btn-light" onClick={() => setModPer(null)}>Annulla</button>
+          </form>
+        )}
       </div>
     );
   };
