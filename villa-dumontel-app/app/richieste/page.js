@@ -6,6 +6,8 @@ import { useAutoAggiorna } from "../../lib/aggiorna";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import FormRichiesta from "../components/FormRichiesta";
+import PropostaModifica from "../components/PropostaModifica";
+import RiepilogoProposta, { righeProposta } from "../components/RiepilogoProposta";
 import { salvaFoto } from "../../lib/foto";
 import SelettoreNumero from "../components/SelettoreNumero";
 import CalendarButton from "../components/CalendarButton";
@@ -267,6 +269,9 @@ export default function RichiestePage() {
         ora: v("ora"),
         navetta_partenza: f.navetta_partenza ? v("navetta_partenza") : r.navetta_partenza,
         navetta_arrivo: f.navetta_arrivo ? v("navetta_arrivo") : r.navetta_arrivo,
+        ...(r.tipo === "trasporto"
+          ? { prezzo: v("prezzo") ? parseFloat(v("prezzo")) : null, costo_stato: v("prezzo") ? v("costo_stato") || "da_sostenere" : null }
+          : {}),
         durata_ore: v("durata_ore") ? parseFloat(v("durata_ore")) : null,
         pax: v("pax") ? parseInt(v("pax"), 10) : null,
         sotto_tipo: v("sotto_tipo"),
@@ -326,7 +331,7 @@ export default function RichiestePage() {
       .insert({
         ...valori,
         famiglia_id: alloggio?.famiglia_id || null,
-        stato: "nuova",
+        stato: valori.tipo === "trasporto" ? "confermata" : "nuova",
       })
       .select("id")
       .single();
@@ -396,6 +401,7 @@ export default function RichiestePage() {
           {r.pax ? ` (${r.pax} pers.)` : ""}
           {r.nome_prenotazione ? ` — a nome di ${r.nome_prenotazione}` : ""}
           {r.tipo === "trasporto" && r.orario_tipo ? ` — ${r.orario_tipo === "arrivo" ? "arrivo" : "partenza"}` : ""}
+          {r.tipo === "trasporto" && r.prezzo ? ` — ${r.prezzo} € (${r.costo_stato === "sostenuto" ? "sostenuto" + (r.spesa_id ? ", in spese" : "") : "da sostenere"})` : ""}
           {r.tipo === "pulizie" && !r.sotto_tipo ? " — tipo da indicare" : ""}
           {r.note ? ` (${r.note})` : ""}
         </p>
@@ -488,39 +494,33 @@ export default function RichiestePage() {
           </div>
         )}
         {r.proposta_data && (
-          <p className="descrizione" style={{ background: "#fff6e0", padding: "0.4rem 0.6rem", borderRadius: 8 }}>
-            Proposta inviata all&apos;ospite: {dmy(r.proposta_data)}
-            {r.proposta_ora ? " " + String(r.proposta_ora).slice(0, 5) : ""} &mdash; in attesa di risposta{" "}
+          <div style={{ background: "#fff6e0", padding: "0.4rem 0.6rem", borderRadius: 8, margin: "0.4rem 0", borderLeft: "4px solid #e0b24a" }}>
+            <strong>Proposta di modifica in attesa di risposta</strong>
+            <RiepilogoProposta righe={righeProposta(r, { data: r.proposta_data, ora: r.proposta_ora, pax: r.proposta_pax })} />
+            {r.proposta_note && <p className="descrizione" style={{ margin: "0.2rem 0" }}>{r.proposta_note}</p>}
             <button type="button" onClick={() => ritiraProposta(r)}>
               Ritira
             </button>
-          </p>
+          </div>
         )}
         {!r.proposta_data && r.proposta_esito && (
-          <p className="descrizione">
-            Ultima proposta: <strong>{r.proposta_esito}</strong> dall&apos;ospite
+          <p
+            className="descrizione"
+            style={{
+              margin: "0.4rem 0",
+              padding: "0.4rem 0.6rem",
+              borderRadius: 8,
+              borderLeft: "4px solid " + (r.proposta_esito === "accettata" ? "#5b9a64" : "#b07070"),
+              background: r.proposta_esito === "accettata" ? "#eef7ef" : "#f4ecec",
+            }}
+          >
+            Proposta di modifica <strong>{r.proposta_esito}</strong> dall&apos;ospite
+            {r.proposta_risposta_note ? <> &mdash; &laquo;{r.proposta_risposta_note}&raquo;</> : null}
           </p>
         )}
-        <details style={{ margin: "0.5rem 0" }}>
-          <summary style={{ cursor: "pointer" }}>Proponi una modifica all&apos;ospite</summary>
-          <form onSubmit={(e) => inviaProposta(e, r)} style={{ marginTop: "0.5rem" }}>
-            <label>
-              Nuova data
-              <input type="date" name="proposta_data" required />
-            </label>
-            <label>
-              Nuova ora
-              <input type="time" name="proposta_ora" />
-            </label>
-            <label>
-              Messaggio per l&apos;ospite (facoltativo)
-              <input type="text" name="proposta_note" />
-            </label>
-            <button type="submit" className="btn">
-              Invia proposta
-            </button>
-          </form>
-        </details>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", margin: "0.5rem 0" }}>
+          <PropostaModifica r={r} onFatto={caricaRichieste} />
+        </div>
         <details style={{ margin: "0.5rem 0" }}>
           <summary style={{ cursor: "pointer" }}>Modifica</summary>
           <form onSubmit={(e) => salvaModifica(e, r)} style={{ marginTop: "0.5rem" }}>
@@ -541,6 +541,17 @@ export default function RichiestePage() {
                 <label>
                   Navetta: ora di arrivo
                   <input type="time" name="navetta_arrivo" defaultValue={r.navetta_arrivo ? String(r.navetta_arrivo).slice(0, 5) : ""} />
+                </label>
+                <label>
+                  Prezzo (euro)
+                  <input type="number" name="prezzo" min="0" step="0.01" inputMode="decimal" defaultValue={r.prezzo || ""} />
+                </label>
+                <label>
+                  Costo
+                  <select name="costo_stato" defaultValue={r.costo_stato || "da_sostenere"}>
+                    <option value="da_sostenere">Da sostenere</option>
+                    <option value="sostenuto">Sostenuto da me (va nelle spese a prenotazione confermata)</option>
+                  </select>
                 </label>
               </>
             )}
@@ -638,7 +649,7 @@ export default function RichiestePage() {
   return (
     <main>
       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", marginBottom: "1rem" }}>
-        <h1 style={{ margin: 0 }}>Richieste</h1>
+        <h1 style={{ margin: 0 }}>Prenotazioni</h1>
         <button
           type="button"
           className="btn"

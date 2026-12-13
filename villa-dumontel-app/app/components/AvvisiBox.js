@@ -10,6 +10,9 @@ import AllegatiEvento from "./AllegatiEvento";
 import { periodoEvento } from "../../lib/eventi";
 import { fmtData } from "../../lib/i18n";
 
+// Vuoto finche' la cantina e' dentro quest'app; con l'app Casa online si imposta NEXT_PUBLIC_CASA_URL
+const CASA_URL = process.env.NEXT_PUBLIC_CASA_URL || "";
+
 const PAGINA = {
   admin: "/richieste",
   famiglia: "/ospite/richieste",
@@ -55,10 +58,10 @@ export default function AvvisiBox({ tipo, id = null }) {
     ? "/calendario"
     : soloOrdiniVini
     ? tipo === "admin"
-      ? "/cantina/ordini"
+      ? CASA_URL + "/cantina/ordini"
       : "/ospite/vini"
     : soloVini
-    ? "/cantina/indice"
+    ? CASA_URL + "/cantina/indice"
     : PAGINA[tipo];
 
   useEffect(() => {
@@ -148,7 +151,7 @@ export default function AvvisiBox({ tipo, id = null }) {
             <>
               {" "}
               <button type="button" className="btn btn-light" style={{ padding: "0.15rem 0.6rem" }} onClick={() => apriDettaglio(a)}>
-                {t("av.apri")}
+                {a.evento === "proposta_modifica" && tipo === "famiglia" ? t("pm.rispondi") : t("av.apri")}
               </button>
             </>
           )}{" "}
@@ -160,7 +163,7 @@ export default function AvvisiBox({ tipo, id = null }) {
       <p style={{ margin: "0.6rem 0 0", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
         {avvisi.length === 1 && haTarget(avvisi[0]) ? (
           <button type="button" className="btn btn-light" onClick={() => apriDettaglio(avvisi[0])}>
-            {t("av.apri")}
+            {avvisi[0].evento === "proposta_modifica" && tipo === "famiglia" ? t("pm.rispondi") : t("av.apri")}
           </button>
         ) : (
           !giaQui && (

@@ -255,6 +255,14 @@ export default function FormRichiesta({
       tipologia_trasporto,
       orario_tipo,
       zone,
+      ...(tipo === "trasporto" && isAdmin
+        ? {
+            navetta_partenza: val("navetta_partenza"),
+            navetta_arrivo: val("navetta_arrivo"),
+            prezzo: val("prezzo") ? parseFloat(val("prezzo")) : null,
+            costo_stato: val("prezzo") ? val("costo_stato") || "da_sostenere" : null,
+          }
+        : {}),
     }, foto);
 
     if (err) {
@@ -476,6 +484,39 @@ export default function FormRichiesta({
             <SelettoreNumero name="pax" min={1} max={20} required vuoto={t("f.scegliNumero")} />
           </label>
           {campoNome}
+          {isAdmin && (
+            <fieldset style={{ border: "1px solid var(--color-border)", borderRadius: 8, padding: "0.6rem 0.8rem", margin: "0.5rem 0" }}>
+              <legend style={{ padding: "0 0.4rem", fontSize: "0.9em" }}>Solo admin: orari navetta e costo</legend>
+              {tipologia === "aeroporto" && (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.6rem" }}>
+                  <label>
+                    Navetta: partenza
+                    <input type="time" name="navetta_partenza" required />
+                  </label>
+                  <label>
+                    Navetta: arrivo
+                    <input type="time" name="navetta_arrivo" />
+                  </label>
+                </div>
+              )}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.6rem" }}>
+                <label>
+                  Prezzo (euro, facoltativo)
+                  <input type="number" name="prezzo" min="0" step="0.01" inputMode="decimal" />
+                </label>
+                <label>
+                  Costo
+                  <select name="costo_stato" defaultValue="da_sostenere">
+                    <option value="da_sostenere">Da sostenere</option>
+                    <option value="sostenuto">Sostenuto da me</option>
+                  </select>
+                </label>
+              </div>
+              <p className="muted" style={{ fontSize: "0.85em", margin: "0.2rem 0 0" }}>
+                La prenotazione nasce già confermata. Se il costo è &quot;sostenuto da me&quot;, la spesa viene registrata da sola.
+              </p>
+            </fieldset>
+          )}
         </>
       )}
 

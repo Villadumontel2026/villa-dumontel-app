@@ -9,6 +9,7 @@ import { supabase } from "../../../lib/supabaseClient";
 import CalendarButton from "../../components/CalendarButton";
 import { useApp } from "../../components/AppProvider";
 import { fmtData, fmtCreata, traduciSotto } from "../../../lib/i18n";
+import RispostaProposta from "../../components/RispostaProposta";
 import PopupScheda, { RichiestaDettaglio } from "../../components/PopupEvento";
 import CancellaRichiesta from "../../components/CancellaRichiesta";
 
@@ -175,29 +176,12 @@ export default function RichiesteOspitePage() {
           {r.tipo === "pulizie" && r.accettata_il ? ` — ${t("ro.accettata")}` : ""}
         </p>
         {r.creato_il && <span className="creata">{fmtCreata(lang, r.creato_il)}</span>}
-        {r.proposta_data && (
-          <div
-            style={{ background: "#fff6e0", padding: "0.7rem 0.9rem", borderRadius: 10, margin: "0.5rem 0" }}
-          >
-            <strong>{t("pm.titolo")}</strong>
-            <p style={{ margin: "0.3rem 0" }}>
-              {t("pm.da")} {fmtData(lang, r.data, false)}
-              {r.ora ? " " + String(r.ora).slice(0, 5) : ""} &rarr; {t("pm.a")}{" "}
-              <strong>
-                {fmtData(lang, r.proposta_data, false)}
-                {r.proposta_ora ? " " + String(r.proposta_ora).slice(0, 5) : ""}
-              </strong>
-            </p>
-            {r.proposta_note && <p style={{ margin: "0.3rem 0" }}>{r.proposta_note}</p>}
-            <p style={{ margin: "0.5rem 0 0", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-              <button type="button" className="btn" onClick={() => rispondi(r.id, true)}>
-                {t("pm.accetta")}
-              </button>
-              <button type="button" className="btn btn-light" onClick={() => rispondi(r.id, false)}>
-                {t("pm.rifiuta")}
-              </button>
-            </p>
-          </div>
+        {r.proposta_data && <RispostaProposta r={r} onFatto={() => carica(famigliaId)} />}
+        {!r.proposta_data && r.proposta_esito && (
+          <p className="muted" style={{ margin: "0.3rem 0", fontSize: "0.9em" }}>
+            {lang === "en" ? "Proposed change " : "Proposta di modifica "}
+            {r.proposta_esito === "accettata" ? (lang === "en" ? "accepted" : "accettata") : (lang === "en" ? "declined" : "rifiutata")}
+          </p>
         )}
         {r.tipo === "pulizie" && ANNULLABILI.includes(r.stato) && (
           <details style={{ margin: "0.5rem 0" }}>

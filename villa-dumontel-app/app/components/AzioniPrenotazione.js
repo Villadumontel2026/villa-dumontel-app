@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import PropostaModifica from "./PropostaModifica";
 
 const APERTE = ["nuova", "in gestione"];
 
@@ -146,6 +147,7 @@ export function PromemoriaRapido({ etichetta, data, famigliaId }) {
 // "In gestione" e "Approvata" (come le due tappe della richiesta) + "Promemoria".
 export default function AzioniPrenotazione({ r, stato, onStato }) {
   const [attesa, setAttesa] = useState(false);
+  const [proposta, setProposta] = useState(false);
   const [errore, setErrore] = useState(null);
 
   const aeroporto = r.tipo === "trasporto" && r.tipologia_trasporto === "aeroporto";
@@ -194,7 +196,9 @@ export default function AzioniPrenotazione({ r, stato, onStato }) {
             Approvata
           </button>
         )}
+        <PropostaModifica r={r} onFatto={() => { setProposta(true); onStato && onStato("in gestione"); }} />
         <PromemoriaRapido etichetta={etichetta} data={r.data} famigliaId={r.famiglia_id} />
+        {proposta && <span className="muted" style={{ fontSize: "0.9em" }}>Proposta inviata all'ospite</span>}
       </div>
       {APERTE.includes(stato) && aeroporto && (
         <p className="muted" style={{ fontSize: "0.85em", margin: "0.4rem 0 0" }}>

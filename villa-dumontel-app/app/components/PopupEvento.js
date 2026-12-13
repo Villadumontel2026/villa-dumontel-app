@@ -9,6 +9,8 @@ import { useApp } from "./AppProvider";
 import { fmtData, traduciSotto } from "../../lib/i18n";
 import FotoRichiesta from "./FotoRichiesta";
 import AzioniPrenotazione from "./AzioniPrenotazione";
+import RispostaProposta from "./RispostaProposta";
+import RiepilogoProposta, { righeProposta } from "./RiepilogoProposta";
 
 // Finestra (pop-up) per vedere in modo chiaro un evento o una richiesta.
 // azioneModifica: { href } oppure { onClick }  -> mostra la matita in alto
@@ -138,14 +140,31 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null, azioniAdmi
           <p style={{ margin: "0.2rem 0 0", whiteSpace: "pre-line" }}>{r.note}</p>
         </div>
       )}
-      {r.proposta_data && (
-        <p style={{ marginTop: "0.8rem", background: "#fff6e0", borderRadius: 8, padding: "0.5rem 0.8rem" }}>
-          {lang === "en" ? "Proposed change: " : "Proposta di modifica: "}
-          <strong>
-            {fmtData(lang, r.proposta_data, false)}
-            {r.proposta_ora ? " " + String(r.proposta_ora).slice(0, 5) : ""}
+      {r.proposta_data && !admin && <RispostaProposta r={r} />}
+      {r.proposta_data && admin && (
+        <div style={{ marginTop: "0.8rem", background: "#fff6e0", borderRadius: 8, padding: "0.6rem 0.8rem" }}>
+          <strong style={{ fontSize: "0.88em" }}>Proposta inviata all&apos;ospite, in attesa di risposta</strong>
+          <RiepilogoProposta righe={righeProposta(r, { data: r.proposta_data, ora: r.proposta_ora, pax: r.proposta_pax })} />
+          {r.proposta_note && <p style={{ margin: "0.2rem 0 0" }}>{r.proposta_note}</p>}
+        </div>
+      )}
+      {!r.proposta_data && r.proposta_esito && (
+        <div
+          style={{
+            marginTop: "0.8rem",
+            borderRadius: 8,
+            padding: "0.5rem 0.8rem",
+            background: r.proposta_esito === "accettata" ? "#eef7ef" : "#f4ecec",
+            border: "1px solid " + (r.proposta_esito === "accettata" ? "#b9d9bd" : "#dcbcbc"),
+          }}
+        >
+          <strong style={{ fontSize: "0.88em" }}>
+            {lang === "en"
+              ? "Proposed change " + (r.proposta_esito === "accettata" ? "accepted" : "declined")
+              : "Proposta di modifica " + (r.proposta_esito === "accettata" ? "accettata" : "rifiutata")}
           </strong>
-        </p>
+          {r.proposta_risposta_note && <p style={{ margin: "0.2rem 0 0", whiteSpace: "pre-line" }}>{r.proposta_risposta_note}</p>}
+        </div>
       )}
       {r.cancellazione_richiesta && (
         <div style={{ marginTop: "0.8rem", background: "#fde9d8", borderRadius: 8, padding: "0.6rem 0.8rem" }}>
