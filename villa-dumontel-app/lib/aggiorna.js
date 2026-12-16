@@ -22,6 +22,25 @@ export function useAutoAggiorna(fn, ms = 45000) {
       } catch (e) {}
     }
     const id = setInterval(() => prova(false), ms);
+    // Dopo ogni modifica salvata (qualsiasi pulsante) la pagina si riallinea subito, senza aspettare il giro automatico.
+    // Tra un aggiornamento e il successivo passa almeno 1 secondo (se due azioni sono vicine, la seconda viene recuperata subito dopo).
+    let attesaEv = null;
+    let ultimoEv = 0;
+    function dopoSalvataggio() {
+      if (attesaEv) return;
+      const attesa = Math.max(400, 1200 - (Date.now() - ultimoEv));
+      attesaEv = setTimeout(() => {
+        attesaEv = null;
+        ultimoEv = Date.now();
+        if (document.visibilityState !== "visible") return;
+        ultimo = Date.now();
+        try {
+          const r = rif.current && rif.current();
+          if (r && r.catch) r.catch(() => {});
+        } catch (e) {}
+      }, attesa);
+    }
+    window.addEventListener("vd-salvato", dopoSalvataggio);
     const onVis = () => {
       if (document.visibilityState === "visible" && Date.now() - ultimo > 10000) prova(true);
     };
@@ -29,6 +48,8 @@ export function useAutoAggiorna(fn, ms = 45000) {
     window.addEventListener("focus", onVis);
     return () => {
       clearInterval(id);
+      clearTimeout(attesaEv);
+      window.removeEventListener("vd-salvato", dopoSalvataggio);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("focus", onVis);
     };
