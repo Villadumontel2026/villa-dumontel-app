@@ -20,6 +20,9 @@ import { FormTodo, ListaTodo } from "../components/TodoAlloggio";
 // "annullata" non e' piu' tra i pulsanti: si cancella con il cestino (nota e avvisi)
 const STATI = ["nuova", "in gestione", "confermata", "completata"];
 
+// Prenotazione confermata con una modifica proposta all'ospite: badge "congelato" (solo contorno verde)
+const inProposta = (r) => !!r.proposta_data && r.stato === "confermata";
+
 function classeBadge(stato) {
   return "badge badge-" + String(stato).replace(" ", "-");
 }
@@ -392,7 +395,7 @@ export default function RichiestePage() {
   function schedaCompleta(r) {
     return (
       <div key={r.id} className="richiesta-item" style={{ borderBottom: "none" }}>
-        <span className={classeBadge(r.stato)}>{r.stato}</span>{" "}
+        <span className={inProposta(r) ? "badge badge-confermata-attesa" : classeBadge(r.stato)} title={inProposta(r) ? "Modifica proposta: attendo la risposta dell'ospite" : undefined}>{r.stato}</span>{" "}
         <strong>{r.alloggi?.nome}</strong> &mdash; {r.famiglie?.nome}
         <p className="descrizione">
           {r.data ? dmy(r.data) : "data da definire"} {r.ora ? String(r.ora).slice(0, 5) : ""} &mdash;{" "}
@@ -619,7 +622,7 @@ export default function RichiestePage() {
   function riga(r) {
     return (
       <div key={r.id} className="richiesta-item">
-        <span className={classeBadge(r.stato)}>{r.stato}</span> <strong>{r.alloggi?.nome}</strong> &mdash; {r.famiglie?.nome}
+        <span className={inProposta(r) ? "badge badge-confermata-attesa" : classeBadge(r.stato)} title={inProposta(r) ? "Modifica proposta: attendo la risposta dell'ospite" : undefined}>{r.stato}</span> <strong>{r.alloggi?.nome}</strong> &mdash; {r.famiglie?.nome}
         <p className="descrizione" style={{ margin: "0.15rem 0" }}>
           {r.data ? dmy(r.data) : "data da definire"} {r.ora ? String(r.ora).slice(0, 5) : ""} &mdash; {r.sotto_tipo ? `${r.sotto_tipo} — ` : ""}
           {r.descrizione}

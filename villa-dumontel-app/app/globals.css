@@ -199,6 +199,13 @@ a.card:hover {
   color: #8a6d00;
 }
 
+/* confermata ma con una modifica in attesa di risposta dell'ospite: "congelata" (solo contorno) */
+.badge-confermata-attesa {
+  background: #ffffff;
+  color: #7aa585;
+  border: 1.5px solid #5b9a64;
+}
+
 .badge-confermata {
   background: #dcefe0;
   color: #276b3d;

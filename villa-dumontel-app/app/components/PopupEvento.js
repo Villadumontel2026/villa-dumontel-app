@@ -104,10 +104,11 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null, azioniAdmi
   if (admin && r.tipo === "pulizie" && r.collaboratore_id === null) add(lang === "en" ? "Cleaner" : "Collaboratrice", lang === "en" ? "not assigned" : "da assegnare");
 
   const chiave = STATO_CHIAVE[stato];
+  const inProp = !!r.proposta_data && stato === "confermata";
   return (
     <div>
       <p style={{ margin: "0 0 0.6rem" }}>
-        <span className={"badge badge-" + String(stato).replace(" ", "-")}>
+        <span className={"badge badge-" + (inProp ? "confermata-attesa" : String(stato).replace(" ", "-"))} title={inProp ? t("stato.proposta") : undefined}>
           {admin ? stato : chiave ? t(chiave) : stato}
         </span>{" "}
         <strong>{t("tipo." + r.tipo)}</strong>

@@ -153,7 +153,9 @@ export default function RichiesteOspitePage() {
         <span
           className={
             "badge " +
-            (r.stato === "confermata"
+            (r.proposta_data && r.stato === "confermata"
+              ? "badge-confermata-attesa"
+              : r.stato === "confermata"
               ? "badge-confermata"
               : r.stato === "completata"
               ? "badge-completata"
@@ -211,7 +213,7 @@ export default function RichiesteOspitePage() {
   function riga(r) {
     return (
       <div key={r.id} className="richiesta-item">
-        <span className={"badge " + (r.stato === "confermata" ? "badge-confermata" : r.stato === "completata" ? "badge-completata" : "badge-nuova")}>
+        <span className={"badge " + (r.proposta_data && r.stato === "confermata" ? "badge-confermata-attesa" : r.stato === "confermata" ? "badge-confermata" : r.stato === "completata" ? "badge-completata" : "badge-nuova")}>
           {chiaveStato(r.stato) ? t(chiaveStato(r.stato)) : r.stato}
         </span>{" "}
         <strong>{t("tipo." + r.tipo)}</strong>

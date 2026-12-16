@@ -228,7 +228,7 @@ export default function AdminHome() {
         {r.descrizione ? ` — ${r.descrizione}` : ""}
         {r.tipo === "pulizie" && !r.collaboratore_id ? " (senza collaboratrice)" : ""}
         {inAttesa(r) ? " (da confermare)" : ""}
-        {r.proposta_data ? " (proposta inviata)" : ""}
+        {r.proposta_data ? " (modifica proposta)" : ""}
       </p>
       <p style={{ margin: "0.35rem 0 0", display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
         <button type="button" className="btn btn-light" style={{ padding: "0.25rem 0.8rem" }} onClick={() => setPop(r)}>
