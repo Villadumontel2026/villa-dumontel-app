@@ -6,6 +6,7 @@ import { useAutoAggiorna } from "../../lib/aggiorna";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import FormRichiesta from "../components/FormRichiesta";
+import AllegatiPrenotazione from "../components/AllegatiPrenotazione";
 import PropostaModifica from "../components/PropostaModifica";
 import RiepilogoProposta, { righeProposta } from "../components/RiepilogoProposta";
 import { salvaFoto } from "../../lib/foto";
@@ -21,7 +22,7 @@ import { FormTodo, ListaTodo } from "../components/TodoAlloggio";
 const STATI = ["nuova", "in gestione", "confermata", "completata"];
 
 // Prenotazione confermata con una modifica proposta all'ospite: badge "congelato" (solo contorno verde)
-const inProposta = (r) => !!r.proposta_data && r.stato === "confermata";
+const inProposta = (r) => !!r.proposta_data && !r.proposta_concordata && r.stato === "confermata";
 
 function classeBadge(stato) {
   return "badge badge-" + String(stato).replace(" ", "-");
@@ -317,7 +318,7 @@ export default function RichiestePage() {
   async function ritiraProposta(r) {
     const { error } = await supabase
       .from("richieste")
-      .update({ proposta_data: null, proposta_ora: null, proposta_note: null, proposta_il: null })
+      .update({ proposta_data: null, proposta_ora: null, proposta_pax: null, proposta_note: null, proposta_il: null })
       .eq("id", r.id);
     if (error) {
       setErrore("Errore: " + error.message);
@@ -496,14 +497,22 @@ export default function RichiestePage() {
             </span>
           </div>
         )}
+        {r.tipo !== "pulizie" && <AllegatiPrenotazione r={r} admin />}
         {r.proposta_data && (
           <div style={{ background: "#fff6e0", padding: "0.4rem 0.6rem", borderRadius: 8, margin: "0.4rem 0", borderLeft: "4px solid #e0b24a" }}>
-            <strong>Proposta di modifica in attesa di risposta</strong>
-            <RiepilogoProposta righe={righeProposta(r, { data: r.proposta_data, ora: r.proposta_ora, pax: r.proposta_pax })} />
+            <strong>{r.proposta_concordata ? "Modifica già concordata, attendo il ok dell'ospite" : "Proposta di modifica in attesa di risposta"}</strong>
+            <RiepilogoProposta
+              righe={righeProposta(
+                r.proposta_concordata ? { ...r, data: r.prec_data, ora: r.prec_ora, pax: r.prec_pax } : r,
+                { data: r.proposta_data, ora: r.proposta_ora, pax: r.proposta_pax || (r.proposta_concordata ? r.pax : null) }
+              )}
+            />
             {r.proposta_note && <p className="descrizione" style={{ margin: "0.2rem 0" }}>{r.proposta_note}</p>}
-            <button type="button" onClick={() => ritiraProposta(r)}>
-              Ritira
-            </button>
+            {!r.proposta_concordata && (
+              <button type="button" onClick={() => ritiraProposta(r)}>
+                Ritira
+              </button>
+            )}
           </div>
         )}
         {!r.proposta_data && r.proposta_esito && (

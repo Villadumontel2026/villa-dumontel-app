@@ -10,6 +10,7 @@ import CalendarButton from "../../components/CalendarButton";
 import { useApp } from "../../components/AppProvider";
 import { fmtData, fmtCreata, traduciSotto } from "../../../lib/i18n";
 import RispostaProposta from "../../components/RispostaProposta";
+import AllegatiPrenotazione from "../../components/AllegatiPrenotazione";
 import PopupScheda, { RichiestaDettaglio } from "../../components/PopupEvento";
 import CancellaRichiesta from "../../components/CancellaRichiesta";
 
@@ -153,7 +154,7 @@ export default function RichiesteOspitePage() {
         <span
           className={
             "badge " +
-            (r.proposta_data && r.stato === "confermata"
+            (r.proposta_data && !r.proposta_concordata && r.stato === "confermata"
               ? "badge-confermata-attesa"
               : r.stato === "confermata"
               ? "badge-confermata"
@@ -178,6 +179,7 @@ export default function RichiesteOspitePage() {
           {r.tipo === "pulizie" && r.accettata_il ? ` — ${t("ro.accettata")}` : ""}
         </p>
         {r.creato_il && <span className="creata">{fmtCreata(lang, r.creato_il)}</span>}
+        {r.tipo !== "pulizie" && <AllegatiPrenotazione r={r} />}
         {r.proposta_data && <RispostaProposta r={r} onFatto={() => carica(famigliaId)} />}
         {!r.proposta_data && r.proposta_esito && (
           <p className="muted" style={{ margin: "0.3rem 0", fontSize: "0.9em" }}>
@@ -213,7 +215,7 @@ export default function RichiesteOspitePage() {
   function riga(r) {
     return (
       <div key={r.id} className="richiesta-item">
-        <span className={"badge " + (r.proposta_data && r.stato === "confermata" ? "badge-confermata-attesa" : r.stato === "confermata" ? "badge-confermata" : r.stato === "completata" ? "badge-completata" : "badge-nuova")}>
+        <span className={"badge " + (r.proposta_data && !r.proposta_concordata && r.stato === "confermata" ? "badge-confermata-attesa" : r.stato === "confermata" ? "badge-confermata" : r.stato === "completata" ? "badge-completata" : "badge-nuova")}>
           {chiaveStato(r.stato) ? t(chiaveStato(r.stato)) : r.stato}
         </span>{" "}
         <strong>{t("tipo." + r.tipo)}</strong>

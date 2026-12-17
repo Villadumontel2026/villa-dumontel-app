@@ -13,6 +13,8 @@ export default function PropostaModifica({ r, onFatto, aperto: apertoIniz = fals
   const [bozza, setBozza] = useState(null); // { data, ora, pax, note }
   const [errore, setErrore] = useState(null);
   const [attesa, setAttesa] = useState(false);
+  const [concordata, setConcordata] = useState(false);
+  const puoConcordare = r.tipo !== "pulizie";
 
   const attuale = {
     data: r.data ? String(r.data).slice(0, 10) : "",
@@ -34,20 +36,14 @@ export default function PropostaModifica({ r, onFatto, aperto: apertoIniz = fals
   async function invia() {
     setAttesa(true);
     setErrore(null);
-    const { error } = await supabase
-      .from("richieste")
-      .update({
-        proposta_data: bozza.data,
-        proposta_ora: bozza.ora || null,
-        proposta_pax: bozza.pax && bozza.pax !== attuale.pax ? parseInt(bozza.pax, 10) : null,
-        proposta_note: bozza.note || null,
-        proposta_il: new Date().toISOString(),
-        proposta_esito: null,
-        proposta_risposta_note: null,
-        stato: "in gestione",
-        cancellazione_richiesta: false,
-      })
-      .eq("id", r.id);
+    const { error } = await supabase.rpc("proponi_modifica", {
+      p_id: r.id,
+      p_data: bozza.data,
+      p_ora: bozza.ora || null,
+      p_pax: bozza.pax ? parseInt(bozza.pax, 10) : null,
+      p_note: bozza.note || null,
+      p_concordata: puoConcordare && concordata,
+    });
     setAttesa(false);
     if (error) return setErrore("Errore: " + error.message);
     setBozza(null);
@@ -62,6 +58,26 @@ export default function PropostaModifica({ r, onFatto, aperto: apertoIniz = fals
       </button>
       {aperto && (
         <form onSubmit={verifica} style={{ flexBasis: "100%", background: "#faf7ef", borderRadius: 8, padding: "0.7rem" }}>
+          {puoConcordare && (
+            <div style={{ display: "grid", gap: "0.35rem", margin: "0 0 0.7rem" }}>
+              <label style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", margin: 0, fontWeight: "normal" }}>
+                <input type="radio" name="modo" checked={concordata} onChange={() => setConcordata(true)} style={{ width: "auto", marginTop: "0.25rem" }} />
+                <span>
+                  <strong>Già concordata con il locale</strong>
+                  <br />
+                  <span className="muted" style={{ fontSize: "0.88em" }}>La prenotazione si aggiorna subito. All&apos;ospite chiedo solo se va bene.</span>
+                </span>
+              </label>
+              <label style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", margin: 0, fontWeight: "normal" }}>
+                <input type="radio" name="modo" checked={!concordata} onChange={() => setConcordata(false)} style={{ width: "auto", marginTop: "0.25rem" }} />
+                <span>
+                  <strong>Da concordare</strong>
+                  <br />
+                  <span className="muted" style={{ fontSize: "0.88em" }}>Resta tutto com&apos;è finché l&apos;ospite non risponde.</span>
+                </span>
+              </label>
+            </div>
+          )}
           <p className="muted" style={{ margin: "0 0 0.5rem", fontSize: "0.9em" }}>
             I campi partono dai valori attuali: cambia solo quello che serve.
           </p>
@@ -92,8 +108,13 @@ export default function PropostaModifica({ r, onFatto, aperto: apertoIniz = fals
         </form>
       )}
       {bozza && (
-        <PopupScheda titolo="Vuoi proporre questa modifica?" onChiudi={() => setBozza(null)}>
+        <PopupScheda titolo={puoConcordare && concordata ? "Confermi la modifica già concordata?" : "Vuoi proporre questa modifica?"} onChiudi={() => setBozza(null)}>
           <RiepilogoProposta righe={righeProposta(r, { data: bozza.data, ora: bozza.ora, pax: bozza.pax })} />
+          {puoConcordare && concordata && (
+            <p className="muted" style={{ margin: "0.4rem 0" }}>
+              La prenotazione viene aggiornata subito. L&apos;ospite riceve un unico messaggio: la modifica è già concordata, gli chiedo se va bene.
+            </p>
+          )}
           {bozza.note && (
             <p className="muted" style={{ margin: "0.4rem 0" }}>
               Messaggio: {bozza.note}
@@ -102,7 +123,7 @@ export default function PropostaModifica({ r, onFatto, aperto: apertoIniz = fals
           {errore && <p style={{ color: "#a32d2d" }}>{errore}</p>}
           <p style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", margin: "0.8rem 0 0" }}>
             <button type="button" className="btn" disabled={attesa} onClick={invia}>
-              Sì, invia la proposta
+              {puoConcordare && concordata ? "Sì, aggiorna e avvisa l'ospite" : "Sì, invia la proposta"}
             </button>
             <button type="button" className="btn btn-light" onClick={() => setBozza(null)}>
               Torna indietro

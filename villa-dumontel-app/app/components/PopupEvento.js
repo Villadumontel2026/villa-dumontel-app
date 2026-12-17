@@ -8,6 +8,7 @@ import { traduciZone } from "../../lib/lingua";
 import { useApp } from "./AppProvider";
 import { fmtData, traduciSotto } from "../../lib/i18n";
 import FotoRichiesta from "./FotoRichiesta";
+import AllegatiPrenotazione from "./AllegatiPrenotazione";
 import AzioniPrenotazione from "./AzioniPrenotazione";
 import RispostaProposta from "./RispostaProposta";
 import RiepilogoProposta, { righeProposta } from "./RiepilogoProposta";
@@ -104,7 +105,7 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null, azioniAdmi
   if (admin && r.tipo === "pulizie" && r.collaboratore_id === null) add(lang === "en" ? "Cleaner" : "Collaboratrice", lang === "en" ? "not assigned" : "da assegnare");
 
   const chiave = STATO_CHIAVE[stato];
-  const inProp = !!r.proposta_data && stato === "confermata";
+  const inProp = !!r.proposta_data && !r.proposta_concordata && stato === "confermata";
   return (
     <div>
       <p style={{ margin: "0 0 0.6rem" }}>
@@ -135,6 +136,7 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null, azioniAdmi
       {r.tipo === "pulizie" && (
         <FotoRichiesta richiestaId={r.id} famigliaId={r.famiglia_id} puoAggiungere={admin || r.stato !== "annullata"} />
       )}
+      {r.tipo !== "pulizie" && <AllegatiPrenotazione r={r} admin={admin} />}
       {r.note && (
         <div style={{ marginTop: "0.8rem", background: "#faf7ef", borderRadius: 8, padding: "0.6rem 0.8rem" }}>
           <strong style={{ fontSize: "0.88em" }}>{t("f.note")}</strong>
@@ -144,8 +146,15 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null, azioniAdmi
       {r.proposta_data && !admin && <RispostaProposta r={r} />}
       {r.proposta_data && admin && (
         <div style={{ marginTop: "0.8rem", background: "#fff6e0", borderRadius: 8, padding: "0.6rem 0.8rem" }}>
-          <strong style={{ fontSize: "0.88em" }}>Proposta inviata all&apos;ospite, in attesa di risposta</strong>
-          <RiepilogoProposta righe={righeProposta(r, { data: r.proposta_data, ora: r.proposta_ora, pax: r.proposta_pax })} />
+          <strong style={{ fontSize: "0.88em" }}>
+            {r.proposta_concordata ? "Modifica già concordata con il locale, attendo il ok dell'ospite" : "Proposta inviata all'ospite, in attesa di risposta"}
+          </strong>
+          <RiepilogoProposta
+            righe={righeProposta(
+              r.proposta_concordata ? { ...r, data: r.prec_data, ora: r.prec_ora, pax: r.prec_pax } : r,
+              { data: r.proposta_data, ora: r.proposta_ora, pax: r.proposta_pax || (r.proposta_concordata ? r.pax : null) }
+            )}
+          />
           {r.proposta_note && <p style={{ margin: "0.2rem 0 0" }}>{r.proposta_note}</p>}
         </div>
       )}
