@@ -211,6 +211,9 @@ export default function DocumentiPage() {
 
   return (
     <main>
+      <p style={{ margin: "0 0 0.6rem" }}>
+        <a href="/costi" className="btn btn-light">&larr; Costi</a>
+      </p>
       <h1>Documenti</h1>
       <p className="muted">
         Archivio di fatture, contratti e istruzioni. Gli ospiti vedono solo i documenti della loro famiglia, quelli per tutti

@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { calcolaCaldaia, giorni, arr } from "../../lib/caldaia";
 import { dmy } from "../../lib/i18n";
 import { Matita, Cestino } from "../components/IconeAzione";
+import GraficoConsumi from "./GraficoConsumi";
 
 const fmt = (n, d = 2) =>
   n === null || n === undefined || Number.isNaN(n)
@@ -14,6 +15,7 @@ const giornoDopo = (s) => new Date(new Date(s + "T00:00:00Z").getTime() + 864000
 const mmYY = (s) => `${s.slice(5, 7)}/${s.slice(2, 4)}`;
 const SCHEDE = [
   ["calcolo", "Conteggio"],
+  ["grafico", "Grafico"],
   ["bollette", "Bollette"],
   ["impostazioni", "Impostazioni"],
 ];
@@ -186,6 +188,9 @@ export default function CorrenteCaldaiaPage() {
 
   return (
     <main>
+      <p style={{ margin: "0 0 0.6rem" }}>
+        <a href="/costi" className="btn btn-light">&larr; Costi</a>
+      </p>
       <h1>Corrente locale caldaia</h1>
       <p style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
         {SCHEDE.map(([k, n]) => (
@@ -311,6 +316,8 @@ export default function CorrenteCaldaiaPage() {
           )}
         </div>
       )}
+
+      {scheda === "grafico" && <GraficoConsumi bollette={bollette} riferimento={anno} />}
 
       {scheda === "bollette" && (
         <div className="card">

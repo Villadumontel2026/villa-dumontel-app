@@ -1186,6 +1186,9 @@ export default function GasolioPage() {
 
   return (
     <main>
+      <p style={{ margin: "0 0 0.6rem" }}>
+        <a href="/costi" className="btn btn-light">&larr; Costi</a>
+      </p>
       <h1>Gasolio e letture</h1>
       <p style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
         {SCHEDE.map(([v, l]) => (

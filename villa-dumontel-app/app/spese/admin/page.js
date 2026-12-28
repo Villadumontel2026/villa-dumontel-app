@@ -248,6 +248,9 @@ export default function SpeseAdminPage() {
 
   return (
     <main>
+      <p style={{ margin: "0 0 0.6rem" }}>
+        <a href="/costi" className="btn btn-light">&larr; Costi</a>
+      </p>
       <h1>Spese</h1>
 
       <p style={{ marginBottom: "1.5rem", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
