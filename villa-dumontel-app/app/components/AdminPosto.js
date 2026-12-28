@@ -46,6 +46,10 @@ function Campi({ posto = {}, gruppi = [], conGruppo, nuovoDefault }) {
         />
       </ModificaLingue>
       <label>
+        Varianti prenotabili (facoltativo, separate da | , es. Bistrot|Gourmand): chi prenota sceglie quale
+        <input type="text" name="varianti" defaultValue={posto.varianti || ""} />
+      </label>
+      <label>
         Telefono con prefisso (facoltativo, es. +39 0165 123456)
         <input type="tel" name="telefono" defaultValue={posto.telefono || ""} />
       </label>
@@ -85,6 +89,7 @@ function leggi(f, conGruppo) {
     quando_fr: v("quando_fr"),
     indirizzo: v("indirizzo"),
     telefono: v("telefono"),
+    varianti: v("varianti"),
     referente: v("referente"),
     whatsapp: !!(f.whatsapp && f.whatsapp.checked),
   };

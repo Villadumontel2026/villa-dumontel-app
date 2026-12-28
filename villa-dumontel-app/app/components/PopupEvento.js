@@ -9,6 +9,7 @@ import { useApp } from "./AppProvider";
 import { fmtData, traduciSotto } from "../../lib/i18n";
 import FotoRichiesta from "./FotoRichiesta";
 import AllegatiPrenotazione from "./AllegatiPrenotazione";
+import RispostaAnnullo from "./RispostaAnnullo";
 import AzioniPrenotazione from "./AzioniPrenotazione";
 import RispostaProposta from "./RispostaProposta";
 import RiepilogoProposta, { righeProposta } from "./RiepilogoProposta";
@@ -174,6 +175,21 @@ export function RichiestaDettaglio({ r, admin = false, azioni = null, azioniAdmi
               : "Proposta di modifica " + (r.proposta_esito === "accettata" ? "accettata" : "rifiutata")}
           </strong>
           {r.proposta_risposta_note && <p style={{ margin: "0.2rem 0 0", whiteSpace: "pre-line" }}>{r.proposta_risposta_note}</p>}
+        </div>
+      )}
+      {r.annullo_proposto && !admin && <RispostaAnnullo r={r} />}
+      {r.annullo_proposto && admin && (
+        <div style={{ marginTop: "0.8rem", background: "#fde9d8", borderRadius: 8, padding: "0.6rem 0.8rem" }}>
+          <strong style={{ fontSize: "0.88em" }}>Richiesta di annullamento inviata all&apos;ospite, attendo la risposta</strong>
+          {r.annullo_nota && <p style={{ margin: "0.2rem 0 0", whiteSpace: "pre-line" }}>{r.annullo_nota}</p>}
+        </div>
+      )}
+      {!r.annullo_proposto && r.annullo_esito === "rifiutato" && r.stato !== "annullata" && (
+        <div style={{ marginTop: "0.8rem", background: "#f4ecec", border: "1px solid #dcbcbc", borderRadius: 8, padding: "0.5rem 0.8rem" }}>
+          <strong style={{ fontSize: "0.88em" }}>
+            {lang === "en" ? "The guest wants to keep the booking" : "Il cliente ha scelto di mantenere la prenotazione"}
+          </strong>
+          {r.annullo_risposta_nota && <p style={{ margin: "0.2rem 0 0", whiteSpace: "pre-line" }}>{r.annullo_risposta_nota}</p>}
         </div>
       )}
       {r.cancellazione_richiesta && (

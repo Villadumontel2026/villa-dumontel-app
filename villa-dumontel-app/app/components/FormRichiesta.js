@@ -9,6 +9,7 @@ import SelettoreNumero from "./SelettoreNumero";
 import ChipZone from "./ChipZone";
 import { campo } from "../../lib/lingua";
 import FotoInput from "./FotoInput";
+import PopupScheda from "./PopupEvento";
 import FormManutenzione from "./FormManutenzione";
 
 const CHECKLIST_PULIZIE = [
@@ -76,6 +77,8 @@ export default function FormRichiesta({
   };
 
   const [posto, setPosto] = useState(trovaIniziale(tipoIniziale));
+  const [variante, setVariante] = useState("");
+  const [chiediVariante, setChiediVariante] = useState(false);
   const [tipologia, setTipologia] = useState("aeroporto");
   const [aeroDa, setAeroDa] = useState("Aosta");
   const [aeroA, setAeroA] = useState("Malpensa T1");
@@ -95,6 +98,14 @@ export default function FormRichiesta({
   }, []);
 
   const isAdmin = !!collaboratori;
+
+  // Posti con piu' ristoranti (es. La Chaumiere): si chiede quale prenotare
+  const postoScelto = posti.find((x) => String(x.id) === String(posto));
+  const varianti = postoScelto && postoScelto.varianti ? postoScelto.varianti.split("|").map((x) => x.trim()).filter(Boolean) : [];
+  useEffect(() => {
+    setVariante("");
+    setChiediVariante(varianti.length > 0);
+  }, [posto, posti.length]);
 
   // Nome prenotazione: si ricorda l'ultimo usato su questo dispositivo
   const [nomeRicordato, setNomeRicordato] = useState("");
@@ -193,6 +204,15 @@ export default function FormRichiesta({
         const p = posti.find((x) => String(x.id) === String(posto));
         posto_id = p ? p.id : null;
         descrizione = p ? p.nome : null;
+        const vv = p && p.varianti ? p.varianti.split("|").map((x) => x.trim()).filter(Boolean) : [];
+        if (vv.length) {
+          if (!variante) {
+            setChiediVariante(true);
+            setErrore(lang === "en" ? "Please choose which restaurant to book." : "Scegli quale ristorante prenotare.");
+            return;
+          }
+          descrizione = p.nome + " — " + variante;
+        }
       }
       if (!descrizione) {
         setErrore(t(tipo === "ristorante" ? "f.errRistorante" : "f.errAttivita"));
@@ -311,6 +331,34 @@ export default function FormRichiesta({
             <option value={ALTRO}>{t("f.altroScrivo")}</option>
           </select>
         </label>
+        {varianti.length > 0 && (
+          <p style={{ margin: "0.3rem 0 0.6rem" }}>
+            {variante ? <strong>{postoScelto.nome} — {variante}</strong> : <span className="muted">{lang === "en" ? "Choose which restaurant" : "Scegli quale ristorante"}</span>}{" "}
+            <button type="button" className="btn btn-light" style={{ padding: "0.15rem 0.6rem" }} onClick={() => setChiediVariante(true)}>
+              {variante ? (lang === "en" ? "Change" : "Cambia") : lang === "en" ? "Choose" : "Scegli"}
+            </button>
+          </p>
+        )}
+        {chiediVariante && varianti.length > 0 && (
+          <PopupScheda titolo={lang === "en" ? "Which one do you want to book?" : "Quale vuoi prenotare?"} sottotitolo={postoScelto.nome} onChiudi={() => setChiediVariante(false)}>
+            <div style={{ display: "grid", gap: "0.6rem" }}>
+              {varianti.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setVariante(v);
+                    setChiediVariante(false);
+                    setErrore(null);
+                  }}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          </PopupScheda>
+        )}
         {posto === ALTRO && (
           <label>
             {t("f.indicaQuale")}

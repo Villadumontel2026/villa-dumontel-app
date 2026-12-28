@@ -62,7 +62,7 @@ export default function PrenotaOspitePage() {
 
       const { data: postiData } = await supabase
         .from("posti")
-        .select("id, nome, categoria, sotto_categoria")
+        .select("id, nome, categoria, sotto_categoria, varianti")
         .in("categoria", ["ristorante", "attivita"])
         .order("id", { ascending: true });
       setPosti(postiData || []);

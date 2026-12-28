@@ -10,6 +10,7 @@ import CalendarButton from "../../components/CalendarButton";
 import { useApp } from "../../components/AppProvider";
 import { fmtData, fmtCreata, traduciSotto } from "../../../lib/i18n";
 import RispostaProposta from "../../components/RispostaProposta";
+import RispostaAnnullo from "../../components/RispostaAnnullo";
 import AllegatiPrenotazione from "../../components/AllegatiPrenotazione";
 import PopupScheda, { RichiestaDettaglio } from "../../components/PopupEvento";
 import CancellaRichiesta from "../../components/CancellaRichiesta";
@@ -181,6 +182,7 @@ export default function RichiesteOspitePage() {
         {r.creato_il && <span className="creata">{fmtCreata(lang, r.creato_il)}</span>}
         {r.tipo !== "pulizie" && <AllegatiPrenotazione r={r} />}
         {r.proposta_data && <RispostaProposta r={r} onFatto={() => carica(famigliaId)} />}
+        {r.annullo_proposto && <RispostaAnnullo r={r} onFatto={() => carica(famigliaId)} />}
         {!r.proposta_data && r.proposta_esito && (
           <p className="muted" style={{ margin: "0.3rem 0", fontSize: "0.9em" }}>
             {lang === "en" ? "Proposed change " : "Proposta di modifica "}

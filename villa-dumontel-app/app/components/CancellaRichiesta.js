@@ -101,7 +101,9 @@ export default function CancellaRichiesta({ r, ruolo, onFatto }) {
               {ruolo !== "ospite" && !inAttesa && (
                 <p style={{ marginTop: 0 }}>
                   {ruolo === "admin"
-                    ? "Vuoi cancellare questa richiesta? Il cliente (e la collaboratrice, se è una pulizia) riceverà l'avviso, con la nota se la scrivi."
+                    ? r.annullo_proposto
+                      ? "Hai già chiesto al cliente di annullare: attendi la risposta, oppure cancella direttamente o ritira la richiesta."
+                      : "Come vuoi procedere? Puoi chiedere al cliente di annullare (la prenotazione si annulla solo se accetta) oppure cancellare direttamente: in quel caso il cliente (e la collaboratrice, se è una pulizia) riceve l'avviso."
                     : "Vuoi cancellare questa pulizia? Il cliente e l'admin riceveranno l'avviso, con la nota se la scrivi."}
                 </p>
               )}
@@ -134,14 +136,34 @@ export default function CancellaRichiesta({ r, ruolo, onFatto }) {
                     {daAccettare ? (en ? "Send cancellation request" : "Invia richiesta di cancellazione") : en ? "Cancel the request" : "Cancella la richiesta"}
                   </button>
                 )}
-                {ruolo === "admin" && (
+                {ruolo === "admin" && !inAttesa && !r.annullo_proposto && (
                   <button
                     type="button"
                     className="btn"
                     disabled={occupato}
+                    onClick={() => esegui("admin_proponi_annullo", { p_id: r.id, p_nota: nota })}
+                  >
+                    Chiedi al cliente di annullare
+                  </button>
+                )}
+                {ruolo === "admin" && (
+                  <button
+                    type="button"
+                    className={!inAttesa && !r.annullo_proposto ? "btn btn-light" : "btn"}
+                    disabled={occupato}
                     onClick={() => esegui("admin_cancella_richiesta", { p_id: r.id, p_nota: nota })}
                   >
-                    {inAttesa ? "Accetta la cancellazione" : "Cancella la richiesta"}
+                    {inAttesa ? "Accetta la cancellazione" : "Cancella direttamente"}
+                  </button>
+                )}
+                {ruolo === "admin" && r.annullo_proposto && (
+                  <button
+                    type="button"
+                    className="btn btn-light"
+                    disabled={occupato}
+                    onClick={() => esegui("admin_ritira_annullo", { p_id: r.id })}
+                  >
+                    Ritira la richiesta di annullamento
                   </button>
                 )}
                 {ruolo === "admin" && inAttesa && (

@@ -165,7 +165,7 @@ export default function RichiestePage() {
       setAlloggi(alloggiData || []);
       const { data: postiData } = await supabase
         .from("posti")
-        .select("id, nome, categoria, sotto_categoria")
+        .select("id, nome, categoria, sotto_categoria, varianti")
         .in("categoria", ["ristorante", "attivita"])
         .order("id", { ascending: true });
       setPosti(postiData || []);
@@ -498,6 +498,12 @@ export default function RichiestePage() {
           </div>
         )}
         {r.tipo !== "pulizie" && <AllegatiPrenotazione r={r} admin />}
+        {r.annullo_proposto && (
+          <div style={{ background: "#fde9d8", padding: "0.4rem 0.6rem", borderRadius: 8, margin: "0.4rem 0", borderLeft: "4px solid #d9863f" }}>
+            <strong>Richiesta di annullamento inviata, attendo la risposta dell&apos;ospite</strong>
+            {r.annullo_nota && <p className="descrizione" style={{ margin: "0.2rem 0" }}>{r.annullo_nota}</p>}
+          </div>
+        )}
         {r.proposta_data && (
           <div style={{ background: "#fff6e0", padding: "0.4rem 0.6rem", borderRadius: 8, margin: "0.4rem 0", borderLeft: "4px solid #e0b24a" }}>
             <strong>{r.proposta_concordata ? "Modifica già concordata, attendo il ok dell'ospite" : "Proposta di modifica in attesa di risposta"}</strong>
