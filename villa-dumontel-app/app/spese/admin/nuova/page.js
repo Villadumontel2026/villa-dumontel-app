@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../../../lib/supabaseClient";
 import { caricaDocumento } from "../../../../lib/documenti";
+import { VOCI_SPESA, BIMESTRI, componiSpesa } from "../../../../lib/categorieSpese";
 
 export default function NuovaSpesaPage() {
   const [caricamento, setCaricamento] = useState(true);
@@ -12,6 +13,8 @@ export default function NuovaSpesaPage() {
   const router = useRouter();
   const [file, setFile] = useState([]);
   const [invio, setInvio] = useState(false);
+  const [voce, setVoce] = useState("");
+  const def = VOCI_SPESA.find((x) => x.id === voce);
 
   useEffect(() => {
     async function carica() {
@@ -50,7 +53,16 @@ export default function NuovaSpesaPage() {
     e.preventDefault();
     const form = e.target;
     const famiglia_id = form.famiglia_id.value;
-    const oggetto = form.oggetto.value;
+    const val = (n) => (form[n] ? form[n].value : "");
+    const comp = componiSpesa(def, {
+      bimestre: val("bimestre"), mese: val("mese"), da: val("da"), a: val("a"),
+      rata: val("rata"), quale: val("quale"), dettaglio: val("dettaglio"),
+    });
+    if (comp.errore) {
+      alert(comp.errore);
+      return;
+    }
+    const oggetto = comp.oggetto;
     const data = form.data.value;
     const importo = parseFloat(form.importo.value);
     const note = form.note.value;
@@ -59,7 +71,7 @@ export default function NuovaSpesaPage() {
     setInvio(true);
     const { data: nuova, error } = await supabase
       .from("spese_famiglia")
-      .insert({ famiglia_id, oggetto, data, importo, note, anno_riferimento })
+      .insert({ famiglia_id, oggetto, data, importo, note, anno_riferimento, voce: def.id, periodo: comp.periodo })
       .select()
       .single();
 
@@ -119,9 +131,82 @@ export default function NuovaSpesaPage() {
             </select>
           </label>
           <label>
-            Oggetto
-            <input type="text" name="oggetto" placeholder="es. Elettricita', vino, tassa rifiuti..." required />
+            Categoria
+            <select value={voce} onChange={(e) => setVoce(e.target.value)} required>
+              <option value="">Scegli...</option>
+              <optgroup label="Periodiche">
+                {VOCI_SPESA.filter((x) => x.gruppo === "periodiche").map((x) => (
+                  <option key={x.id} value={x.id}>{x.it}</option>
+                ))}
+              </optgroup>
+              <optgroup label="A evento">
+                {VOCI_SPESA.filter((x) => x.gruppo === "evento").map((x) => (
+                  <option key={x.id} value={x.id}>{x.it}</option>
+                ))}
+              </optgroup>
+            </select>
           </label>
+          {def && def.periodo === "bimestre" && (
+            <label>
+              Mesi di consumo
+              <select name="bimestre" required defaultValue="">
+                <option value="">Scegli...</option>
+                {BIMESTRI.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {def && def.periodo === "mese" && (
+            <label>
+              Mese
+              <input type="month" name="mese" required />
+            </label>
+          )}
+          {def && def.periodo === "da_a" && (
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.6rem" }}>
+              <label>
+                Dal mese
+                <input type="month" name="da" required />
+              </label>
+              <label>
+                Al mese
+                <input type="month" name="a" required />
+              </label>
+            </div>
+          )}
+          {def && def.periodo === "rata" && (
+            <>
+              {def.chiediNome && (
+                <label>
+                  Quale imposta (es. IMU)
+                  <input type="text" name="quale" required />
+                </label>
+              )}
+              <label>
+                Rata
+                <select name="rata" required defaultValue="">
+                  <option value="">Scegli...</option>
+                  <option value="1">1ª rata</option>
+                  <option value="2">2ª rata</option>
+                  <option value="3">3ª rata</option>
+                  <option value="unica">Unica</option>
+                </select>
+              </label>
+            </>
+          )}
+          {def && def.periodo === "nessuno" && (
+            <label>
+              Dettaglio (facoltativo, es. fornitore)
+              <input type="text" name="dettaglio" />
+            </label>
+          )}
+          {def && def.periodo === "libero" && (
+            <label>
+              Di che spesa si tratta
+              <input type="text" name="dettaglio" required />
+            </label>
+          )}
           <label>
             Data
             <input type="date" name="data" required />
