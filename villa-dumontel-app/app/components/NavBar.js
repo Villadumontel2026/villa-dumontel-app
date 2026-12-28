@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 import { supabase } from "../../lib/supabaseClient";
 import { useApp } from "./AppProvider";
 
+// Indirizzo dell'app personale "Casa" (cantina e dispensa)
+const CASA_URL = process.env.NEXT_PUBLIC_CASA_URL || "https://casa.villadumontel.it";
+
 // Menu per ruolo. Una voce con "voci" e' un gruppo (menu a tendina su PC, sezione nel foglio "Altro" su telefono).
 const MENU = {
   admin: [
@@ -23,19 +26,11 @@ const MENU = {
       voci: [
         { href: "/spese/admin", label: "nav.spese" },
         { href: "/gasolio", label: "nav.gasolio" },
+        { href: "/corrente-caldaia", label: "nav.caldaia" },
         { href: "/documenti", label: "nav.documenti" },
       ],
     },
-    {
-      label: "nav.cantina",
-      voci: [
-        { href: "/cantina", label: "nav.cantinaMappa", esatto: true },
-        { href: "/cantina/indice", label: "nav.cantinaIndice" },
-        { href: "/cantina/ordini", label: "nav.cantinaOrdini" },
-        { href: "/cantina/vini", label: "nav.cantinaVini" },
-        { href: "/cantina/scaffali", label: "nav.cantinaScaffali" },
-      ],
-    },
+    { href: CASA_URL, label: "nav.casa" },
     { href: "/info", label: "nav.info" },
   ],
   collaboratore: [
@@ -62,7 +57,7 @@ const BARRA = {
     { href: "/admin", label: "nav.home", icona: "home", esatto: true },
     { href: "/richieste", label: "nav.richieste", icona: "lista" },
     { href: "/calendario", label: "nav.calendario", icona: "cal" },
-    { href: "/cantina", label: "nav.cantina", icona: "vino" },
+    { href: CASA_URL, label: "nav.casa", icona: "vino" },
   ],
   collaboratore: [
     { href: "/collaboratore", label: "nav.home", icona: "home", esatto: true },

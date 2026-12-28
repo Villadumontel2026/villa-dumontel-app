@@ -5,6 +5,7 @@ export const VOCI_SPESA = [
   { id: "conguaglio_elettricita", it: "Conguaglio elettricità", en: "Electricity adjustment", periodo: "mese", gruppo: "periodiche" },
   { id: "acqua", it: "Acqua", en: "Water", periodo: "da_a", gruppo: "periodiche" },
   { id: "condominio", it: "Spese condominiali (anche corrente del condominio)", en: "Condominium expenses", periodo: "da_a", gruppo: "periodiche" },
+  { id: "caldaia", it: "Corrente locale caldaia", en: "Boiler room electricity", periodo: "da_a", gruppo: "periodiche" },
   { id: "rifiuti", it: "Rifiuti (TARI)", en: "Waste taxation", periodo: "rata", gruppo: "periodiche" },
   { id: "imposte", it: "Imposte e tasse (IMU e simili)", en: "Tax", periodo: "rata", chiediNome: true, gruppo: "periodiche" },
   { id: "camino", it: "Pulizia camino", en: "Chimney cleaning", periodo: "nessuno", gruppo: "periodiche" },
