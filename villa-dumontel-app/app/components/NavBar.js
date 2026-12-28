@@ -24,6 +24,7 @@ const MENU = {
     {
       label: "nav.conti",
       voci: [
+        { href: "/costi", label: "nav.costi" },
         { href: "/spese/admin", label: "nav.spese" },
         { href: "/gasolio", label: "nav.gasolio" },
         { href: "/corrente-caldaia", label: "nav.caldaia" },

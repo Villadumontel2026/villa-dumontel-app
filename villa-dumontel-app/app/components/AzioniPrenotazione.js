@@ -175,8 +175,10 @@ export default function AzioniPrenotazione({ r, stato, onStato }) {
     window.dispatchEvent(new Event("vd-salvato"));
   }
 
+  const nomeTipo = { ristorante: "Ristorante", attivita: "Attività", trasporto: "Trasporto", pulizie: "Pulizie" }[r.tipo] || r.tipo;
   const etichetta = [
-    { ristorante: "Ristorante", attivita: "Attività", trasporto: "Trasporto", pulizie: "Pulizie" }[r.tipo] || r.tipo,
+    // il nome del locale subito in evidenza
+    (r.tipo === "ristorante" || r.tipo === "attivita") && r.descrizione ? nomeTipo + ": " + r.descrizione : nomeTipo,
     r.nome_prenotazione || r.famiglie?.nome || null,
     r.data ? String(r.data).split("-").reverse().join("/") : null,
   ]

@@ -117,9 +117,11 @@ export default function CalendarioVista({
     const offset = (primo.getDay() + 6) % 7;
     const n = new Date(cursore.getFullYear(), cursore.getMonth() + 1, 0).getDate();
     const out = [];
-    for (let i = 0; i < offset; i++) out.push(null);
+    // settimane intere: i giorni del mese prima e dopo si vedono (attenuati) e si possono aprire
+    for (let i = offset; i > 0; i--) out.push(new Date(cursore.getFullYear(), cursore.getMonth(), 1 - i));
     for (let d = 1; d <= n; d++) out.push(new Date(cursore.getFullYear(), cursore.getMonth(), d));
-    while (out.length % 7 !== 0) out.push(null);
+    let extra = 1;
+    while (out.length % 7 !== 0) out.push(new Date(cursore.getFullYear(), cursore.getMonth() + 1, extra++));
     return out;
   }, [cursore]);
 
@@ -376,16 +378,17 @@ export default function CalendarioVista({
               const k = iso(d);
               const ev = perGiorno[k] || [];
               const sel = giornoSel === k;
+              const fuori = d.getMonth() !== cursore.getMonth();
               return (
                 <div
                   key={i}
-                  className={"cal-cell" + (k === oggi ? " oggi" : "") + (sel ? " sel" : "")}
+                  className={"cal-cell" + (k === oggi ? " oggi" : "") + (sel ? " sel" : "") + (fuori ? " fuori" : "")}
                   onClick={() => {
                     setGiornoSel(sel ? null : k);
                     setEvSel(null);
                   }}
                 >
-                  <span className="cal-num">{d.getDate()}</span>
+                  <span className="cal-num">{d.getDate()}{fuori && (d.getDate() === 1 || i === 0) ? " " + d.toLocaleDateString(loc, { month: "short" }) : ""}</span>
                   {ev.slice(0, 3).map((r) => (
                     <span key={r.id} className="cal-ev" style={stileEv(r)}>
                       {etichettaEv(r)}
@@ -435,6 +438,8 @@ export default function CalendarioVista({
             .cal-head { text-align: center; font-size: 0.72rem; color: var(--color-muted); padding-bottom: 2px; }
             .cal-cell { min-height: 76px; background: #fbfaf7; border: 1px solid var(--color-border); border-radius: 6px; padding: 3px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; overflow: hidden; }
             .cal-cell.vuota { background: transparent; border: none; cursor: default; }
+            .cal-cell.fuori { background: #f1efe8; opacity: 0.6; }
+            .cal-cell.fuori.sel { opacity: 1; }
             .cal-cell.oggi { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
             .cal-cell.sel { background: var(--color-primary-light); }
             .cal-num { font-size: 0.72rem; color: var(--color-muted); }
