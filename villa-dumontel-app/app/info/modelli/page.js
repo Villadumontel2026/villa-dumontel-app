@@ -51,6 +51,50 @@ const oggiStr = () => {
   return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getFullYear()).slice(2);
 };
 
+// Stampa l'immagine del foglio da un frame nascosto: al centro della pagina, qualunque carta si scelga (A4, A5...).
+// Se la carta e' piu' piccola del foglio, lo riduce in proporzione.
+function stampaCentrata(blob, f) {
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onerror = () => no(new Error("lettura del file non riuscita"));
+    r.onload = () => {
+      const iframe = document.createElement("iframe");
+      iframe.setAttribute("aria-hidden", "true");
+      iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+      document.body.appendChild(iframe);
+      const w = iframe.contentWindow;
+      const d = w.document;
+      d.open();
+      d.write(
+        `<!doctype html><html><head><title>Villa Dumontel</title><style>
+@page{margin:0}
+html,body{margin:0;padding:0;background:#fff;width:100%;height:100%;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+img{display:block;width:${f.w}mm;height:${f.h}mm;max-width:100%;max-height:100%;object-fit:contain}
+</style></head><body><img id="i" alt="" src="${r.result}"></body></html>`
+      );
+      d.close();
+      const img = d.getElementById("i");
+      const vai = () => {
+        try {
+          w.focus();
+          w.print();
+          ok();
+        } catch (e) {
+          no(e);
+        }
+        setTimeout(() => iframe.remove(), 120000);
+      };
+      if (img.complete) vai();
+      else {
+        img.onload = vai;
+        img.onerror = () => no(new Error("immagine non caricata"));
+      }
+    };
+    r.readAsDataURL(blob);
+  });
+}
+
 export default function ModelliPage() {
   const { ruolo, pronto } = useApp();
   const [modello, setModello] = useState("welcome");
@@ -64,7 +108,6 @@ export default function ModelliPage() {
   const [scala, setScala] = useState(1);
   const box = useRef(null);
   const [occupato, setOccupato] = useState(false);
-  const [imgStampa, setImgStampa] = useState(null);
   const [errore, setErrore] = useState(null);
 
   const m = MODELLI[modello];
@@ -146,11 +189,7 @@ export default function ModelliPage() {
   const stampa = () =>
     esegui(async () => {
       const { blob } = await genera();
-      setImgStampa((vecchia) => {
-        if (vecchia) URL.revokeObjectURL(vecchia);
-        return URL.createObjectURL(blob);
-      });
-      setTimeout(() => window.print(), 400);
+      await stampaCentrata(blob, f);
     });
 
   const scaricaPdf = () =>
@@ -325,10 +364,6 @@ export default function ModelliPage() {
         </div>
       </div>
 
-      {imgStampa && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="solo-stampa" src={imgStampa} alt="" />
-      )}
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -337,10 +372,7 @@ export default function ModelliPage() {
               @page { size: ${f.pagina}; margin: 0; }
               html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
               body * { visibility: hidden !important; }
-              .solo-stampa, .solo-stampa * { visibility: visible !important; }
-              .solo-stampa { display: block !important; position: fixed !important; left: 0 !important; top: 0 !important; width: ${f.w}mm !important; height: ${f.h}mm !important; }
             }
-            .solo-stampa { display: none; }
           `,
         }}
       />
