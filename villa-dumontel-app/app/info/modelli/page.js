@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../../components/AppProvider";
 import { QR_PATH, QR_VIEWBOX, URL_ACCESSO } from "../../../lib/qrAccesso";
+import { disegnaModello, creaPdf } from "../../../lib/modelloCanvas";
 
 // Modelli di comunicazione: l'impaginazione e' fissa, si scrive solo il testo.
 const COLORI = {
@@ -62,6 +63,9 @@ export default function ModelliPage() {
   const [luogoData, setLuogoData] = useState("Entrèves, " + oggiStr());
   const [scala, setScala] = useState(1);
   const box = useRef(null);
+  const [occupato, setOccupato] = useState(false);
+  const [imgStampa, setImgStampa] = useState(null);
+  const [errore, setErrore] = useState(null);
 
   const m = MODELLI[modello];
   const f = FORMATI[formato];
@@ -104,6 +108,72 @@ export default function ModelliPage() {
   const dimTesto = stile === "mano" ? 7.2 : 4.4; // mm
   const paragrafi = testo.split(/\n\s*\n/);
 
+  // Il modello viene disegnato a parte (non dalla pagina), cosi' stampa, PDF e condivisione escono identici
+  async function genera() {
+    const canvas = await disegnaModello({
+      f,
+      hex,
+      titolo,
+      paragrafi,
+      qr: m.qr,
+      qrPath: QR_PATH,
+      qrViewBox: QR_VIEWBOX,
+      url: URL_ACCESSO,
+      fontTesto,
+      dimTestoMm: dimTesto,
+      mano: stile === "mano",
+      firma: LINGUE[lingua].firma,
+      luogoData,
+    });
+    const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.92));
+    const jpeg = new Uint8Array(await blob.arrayBuffer());
+    const pdf = creaPdf(jpeg, canvas.width, canvas.height, f.w, f.h);
+    return { blob, pdf };
+  }
+  const nomeFile = "Villa Dumontel - " + m.nome.replace(/[^A-Za-z0-9 ]+/g, "").trim() + " (" + lingua + ")";
+
+  async function esegui(azione) {
+    setErrore(null);
+    setOccupato(true);
+    try {
+      await azione();
+    } catch (e) {
+      if (e && e.name !== "AbortError") setErrore("Non sono riuscito a preparare il file: " + (e.message || e));
+    }
+    setOccupato(false);
+  }
+
+  const stampa = () =>
+    esegui(async () => {
+      const { blob } = await genera();
+      setImgStampa((vecchia) => {
+        if (vecchia) URL.revokeObjectURL(vecchia);
+        return URL.createObjectURL(blob);
+      });
+      setTimeout(() => window.print(), 400);
+    });
+
+  const scaricaPdf = () =>
+    esegui(async () => {
+      const { pdf } = await genera();
+      const url = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nomeFile + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+
+  const condividi = () =>
+    esegui(async () => {
+      const { pdf } = await genera();
+      const file = new File([pdf], nomeFile + ".pdf", { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: nomeFile });
+      else throw new Error("la condivisione non è disponibile su questo dispositivo: usa Scarica PDF");
+    });
+
   return (
     <main>
       <p className="no-stampa">
@@ -113,8 +183,8 @@ export default function ModelliPage() {
       </p>
       <h1 className="no-stampa">Modelli di comunicazione</h1>
       <p className="muted no-stampa">
-        Scrivi solo il testo: intestazione, bande di colore e firma sono già impostate. Poi premi Stampa e scegli «Salva come PDF» per
-        inviarlo, oppure stampalo.
+        Scrivi solo il testo: intestazione, bande di colore e firma sono già impostate. Poi scarica il PDF per inviarlo, oppure usa «Condividi o stampa dal telefono»
+        (dal menu di condivisione trovi anche Stampa) o «Stampa» dal computer.
       </p>
 
       <div className="card no-stampa" style={{ marginBottom: "1.25rem" }}>
@@ -179,9 +249,18 @@ export default function ModelliPage() {
           Luogo e data (facoltativo)
           <input type="text" value={luogoData} onChange={(e) => setLuogoData(e.target.value)} />
         </label>
-        <button type="button" className="btn" onClick={() => window.print()}>
-          Stampa / salva PDF
-        </button>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <button type="button" className="btn" disabled={occupato} onClick={scaricaPdf}>
+            Scarica PDF
+          </button>
+          <button type="button" className="btn btn-light" disabled={occupato} onClick={condividi}>
+            Condividi o stampa dal telefono
+          </button>
+          <button type="button" className="btn btn-light" disabled={occupato} onClick={stampa}>
+            Stampa (computer)
+          </button>
+        </div>
+        {errore && <p style={{ color: "#a32d2d", margin: "0.5rem 0 0" }}>{errore}</p>}
       </div>
 
       <div ref={box} className="no-stampa-box" style={{ width: "100%", overflow: "hidden", height: pxH * scala + 8 }}>
@@ -246,6 +325,10 @@ export default function ModelliPage() {
         </div>
       </div>
 
+      {imgStampa && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="solo-stampa" src={imgStampa} alt="" />
+      )}
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -254,10 +337,10 @@ export default function ModelliPage() {
               @page { size: ${f.pagina}; margin: 0; }
               html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
               body * { visibility: hidden !important; }
-              .foglio, .foglio * { visibility: visible !important; }
-              .no-stampa-box { height: auto !important; overflow: visible !important; }
-              .foglio { position: fixed !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; margin: 0 !important; border: none !important; box-shadow: none !important; width: ${f.w}mm !important; height: ${f.h}mm !important; }
+              .solo-stampa, .solo-stampa * { visibility: visible !important; }
+              .solo-stampa { display: block !important; position: fixed !important; left: 0 !important; top: 0 !important; width: ${f.w}mm !important; height: ${f.h}mm !important; }
             }
+            .solo-stampa { display: none; }
           `,
         }}
       />
